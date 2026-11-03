@@ -6,46 +6,46 @@ import NavigationBar from "./components/navigation-bar";
 import "./global.css";
 
 export const metadata: Metadata = {
+  description:
+    "Independent designer and full-stack developer specializing in graphic design, web design, UI/UX, and web/mobile app development.",
+  icons: {
+    shortcut: "/favicon.png",
+  },
   metadataBase: new URL("https://decrypt.im"),
+  openGraph: {
+    description:
+      "Independent designer and full-stack developer specializing in graphic design, web design, UI/UX, and web/mobile app development.",
+    images: [
+      {
+        height: 1080,
+        url: "https://decrypt.im/og.png",
+        width: 1920,
+      },
+    ],
+    locale: "en-US",
+    siteName: "decrypt.im",
+    title: "Decrypt Portfolio | Independent Designer & Full-Stack Developer",
+    type: "website",
+    url: "https://decrypt.im/",
+  },
+  robots: {
+    follow: true,
+    googleBot: {
+      follow: true,
+      index: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+    index: true,
+  },
   title: {
     default: "Decrypt Portfolio | Independent Designer & Full-Stack Developer",
     template: "%s | Decrypt Portfolio",
   },
-  description:
-    "Independent designer and full-stack developer specializing in graphic design, web design, UI/UX, and web/mobile app development.",
-  openGraph: {
-    title: "Decrypt Portfolio | Independent Designer & Full-Stack Developer",
-    description:
-      "Independent designer and full-stack developer specializing in graphic design, web design, UI/UX, and web/mobile app development.",
-    url: "https://decrypt.im/",
-    siteName: "decrypt.im",
-    images: [
-      {
-        url: "https://decrypt.im/og.png",
-        width: 1920,
-        height: 1080,
-      },
-    ],
-    locale: "en-US",
-    type: "website",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
   twitter: {
-    title: "Decrypt",
     card: "summary_large_image",
-  },
-  icons: {
-    shortcut: "/favicon.png",
+    title: "Decrypt",
   },
 };
 

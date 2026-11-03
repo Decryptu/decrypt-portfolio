@@ -21,58 +21,58 @@ interface Step {
 const STEPS: readonly Step[] = [
   {
     id: "category",
-    title: "What kind of bot?",
-    subtitle: "Pick the closest category. We'll refine later.",
     options: [
-      { value: "Design", description: "Thumbnails, social cards, image ops." },
-      { value: "Writing", description: "Drafts, summaries, editorial assist." },
+      { description: "Thumbnails, social cards, image ops.", value: "Design" },
+      { description: "Drafts, summaries, editorial assist.", value: "Writing" },
       {
-        value: "Community Management",
         description: "Moderation, replies, onboarding.",
+        value: "Community Management",
       },
       {
-        value: "Data & News",
         description: "Pipelines, scrapers, alerts, briefings.",
+        value: "Data & News",
       },
       {
-        value: "Research",
         description: "Long-form digging, citations, sourcing.",
+        value: "Research",
       },
       { value: "Other" },
     ],
+    subtitle: "Pick the closest category. We'll refine later.",
+    title: "What kind of bot?",
   },
   {
     id: "mode",
-    title: "How autonomous?",
     options: [
       {
-        value: "Fully Autonomous",
         description: "Publishes or acts on its own based on rules or triggers.",
+        value: "Fully Autonomous",
       },
       {
-        value: "Guided",
         description: "A human triggers each action; the bot does the work.",
+        value: "Guided",
       },
       { value: "Other" },
     ],
+    title: "How autonomous?",
   },
   {
     id: "platform",
-    title: "Where does it live?",
     options: [
-      { value: "Discord", description: "Most teams already work here." },
+      { description: "Most teams already work here.", value: "Discord" },
       { value: "Telegram" },
       { value: "Slack" },
       {
-        value: "Autonomous",
         description: "Server-side cron, no chat interface.",
+        value: "Autonomous",
       },
       {
-        value: "Web Dashboard",
         description: "Custom UI for non-technical users.",
+        value: "Web Dashboard",
       },
       { value: "Other" },
     ],
+    title: "Where does it live?",
   },
 ] as const;
 
@@ -96,11 +96,11 @@ interface State {
 }
 
 const initial: State = {
-  step: 0,
   answers: {},
+  contact: { company: "", email: "", name: "" },
   freeText: "",
   honeypot: "",
-  contact: { email: "", name: "", company: "" },
+  step: 0,
 };
 
 const isComplexCategory = (cat: string): boolean =>
@@ -115,23 +115,23 @@ const estimateFor = (
   if (category === "Other") {
     return {
       label: "Custom quote",
-      setup: "Custom quote",
       running: "Discussed once we scope the project.",
+      setup: "Custom quote",
     };
   }
 
   if (mode === "Fully Autonomous" || isComplexCategory(category)) {
     return {
       label: "Complex bot. $3,000–6,000 setup + $50–300/mo",
-      setup: "$3,000–6,000",
       running: "$50–300/mo",
+      setup: "$3,000–6,000",
     };
   }
 
   return {
     label: "Simple bot. $1,500–3,000 setup + $20–100/mo",
-    setup: "$1,500–3,000",
     running: "$20–100/mo",
+    setup: "$1,500–3,000",
   };
 };
 
@@ -153,7 +153,7 @@ const recapSentence = (answers: Record<string, Answer>): string => {
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-const EMAIL_REGEX = /^.+@.+\..+$/;
+const EMAIL_REGEX = /^.+@.+\..+$/u;
 
 export const DecisionTree: React.FC = () => {
   const [state, setState] = useState<State>(initial);
@@ -183,7 +183,7 @@ export const DecisionTree: React.FC = () => {
       ...prev,
       answers: {
         ...prev.answers,
-        [id]: { value, other: prev.answers[id]?.other },
+        [id]: { other: prev.answers[id]?.other, value },
       },
     }));
 
@@ -192,7 +192,7 @@ export const DecisionTree: React.FC = () => {
       ...prev,
       answers: {
         ...prev.answers,
-        [id]: { value: prev.answers[id]?.value ?? "Other", other },
+        [id]: { other, value: prev.answers[id]?.value ?? "Other" },
       },
     }));
 
@@ -213,24 +213,24 @@ export const DecisionTree: React.FC = () => {
     setErrorMessage("");
     const estimate = estimateFor(state.answers);
     const payload: ContactInput = {
-      kind: "automation",
       category: state.answers.category?.value ?? "",
       categoryOther: state.answers.category?.other,
+      company: state.contact.company || undefined,
+      email: state.contact.email,
+      estimateLabel: estimate.label,
+      freeText: state.freeText || undefined,
+      kind: "automation",
       mode: state.answers.mode?.value ?? "",
       modeOther: state.answers.mode?.other,
+      name: state.contact.name || undefined,
       platform: state.answers.platform?.value ?? "",
       platformOther: state.answers.platform?.other,
-      freeText: state.freeText || undefined,
-      email: state.contact.email,
-      name: state.contact.name || undefined,
-      company: state.contact.company || undefined,
-      estimateLabel: estimate.label,
     };
 
     const result = await submitContact(payload, {
-      honeypot: state.honeypot,
-      captchaToken: captcha.token,
       captchaAnswer,
+      captchaToken: captcha.token,
+      honeypot: state.honeypot,
     });
     if (result.ok) {
       setStatus("success");
@@ -275,7 +275,7 @@ export const DecisionTree: React.FC = () => {
       id="decision-tree"
     >
       <div className="mx-auto max-w-2xl text-center">
-        <h2 className="font-bold font-display text-3xl text-zinc-100 tracking-tight sm:text-4xl">
+        <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
           Design your bot
         </h2>
         <p className="mt-4 text-zinc-400">
@@ -295,19 +295,19 @@ export const DecisionTree: React.FC = () => {
 
         <AnimatePresence initial={false} mode="wait">
           {renderBody({
-            status,
-            isOptionStep,
-            isFreeTextStep,
-            currentStep,
-            state,
-            errorMessage,
-            setAnswer,
-            setOther,
-            setState,
-            reset,
             captcha,
             captchaAnswer,
+            currentStep,
+            errorMessage,
+            isFreeTextStep,
+            isOptionStep,
+            reset,
+            setAnswer,
             setCaptchaAnswer,
+            setOther,
+            setState,
+            state,
+            status,
           })}
         </AnimatePresence>
 
@@ -326,14 +326,14 @@ export const DecisionTree: React.FC = () => {
             </button>
 
             {renderPrimaryButton({
-              isContactStep,
-              isOptionStep,
-              isFreeTextStep,
               canAdvanceOption,
               canSubmit,
+              isContactStep,
+              isFreeTextStep,
+              isOptionStep,
+              next,
               status,
               submit,
-              next,
             })}
           </div>
         )}
@@ -358,7 +358,7 @@ const Field: React.FC<FieldProps> = ({
   required = false,
 }) => (
   <label className="block">
-    <span className="mb-1 block text-xs text-zinc-400 uppercase tracking-wide">
+    <span className="mb-1 block text-xs tracking-wide text-zinc-400 uppercase">
       {label}
     </span>
     <input
@@ -379,22 +379,22 @@ const Recap: React.FC<RecapProps> = ({ answers }) => {
   const estimate = estimateFor(answers);
   return (
     <div className="mt-6 rounded-xl border border-zinc-700 bg-zinc-900/60 p-5">
-      <p className="text-xs text-zinc-400 uppercase tracking-wide">
+      <p className="text-xs tracking-wide text-zinc-400 uppercase">
         Your project
       </p>
       <p className="mt-2 text-zinc-100">{recapSentence(answers)}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div>
-          <p className="text-xs text-zinc-500 uppercase tracking-wide">Setup</p>
-          <p className="mt-1 font-display font-medium text-lg text-zinc-100">
+          <p className="text-xs tracking-wide text-zinc-500 uppercase">Setup</p>
+          <p className="font-display mt-1 text-lg font-medium text-zinc-100">
             {estimate.setup}
           </p>
         </div>
         <div>
-          <p className="text-xs text-zinc-500 uppercase tracking-wide">
+          <p className="text-xs tracking-wide text-zinc-500 uppercase">
             Running costs
           </p>
-          <p className="mt-1 font-display font-medium text-lg text-zinc-100">
+          <p className="font-display mt-1 text-lg font-medium text-zinc-100">
             {estimate.running}
           </p>
         </div>
@@ -432,7 +432,7 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-900">
           <Check className="h-6 w-6" />
         </div>
-        <h3 className="font-display font-medium text-2xl text-zinc-100">
+        <h3 className="font-display text-2xl font-medium text-zinc-100">
           Sent.
         </h3>
         <p className="mt-2 text-zinc-400">
@@ -458,7 +458,7 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
         key={args.currentStep.id}
         transition={{ duration: 0.25 }}
       >
-        <h3 className="font-display font-medium text-2xl text-zinc-100">
+        <h3 className="font-display text-2xl font-medium text-zinc-100">
           {args.currentStep.title}
         </h3>
         {args.currentStep.subtitle && (
@@ -481,7 +481,7 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
                 onClick={() => args.setAnswer(args.currentStep.id, opt.value)}
                 type="button"
               >
-                <div className="font-medium text-sm text-zinc-100">
+                <div className="text-sm font-medium text-zinc-100">
                   {opt.value}
                 </div>
                 {opt.description && (
@@ -517,7 +517,7 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
         key="freeText"
         transition={{ duration: 0.25 }}
       >
-        <h3 className="font-display font-medium text-2xl text-zinc-100">
+        <h3 className="font-display text-2xl font-medium text-zinc-100">
           Tell me more about what you want it to do
         </h3>
         <p className="mt-2 text-sm text-zinc-400">
@@ -543,7 +543,7 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
       key="contact"
       transition={{ duration: 0.25 }}
     >
-      <h3 className="font-display font-medium text-2xl text-zinc-100">
+      <h3 className="font-display text-2xl font-medium text-zinc-100">
         Your details
       </h3>
       <div className="mt-6 grid gap-4">
@@ -598,7 +598,7 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
         </label>
         {args.captcha && (
           <label className="block">
-            <span className="mb-1 block text-xs text-zinc-400 uppercase tracking-wide">
+            <span className="mb-1 block text-xs tracking-wide text-zinc-400 uppercase">
               Quick check: {args.captcha.question} = ?
             </span>
             <input
@@ -614,7 +614,7 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
       <Recap answers={args.state.answers} />
 
       {args.status === "error" && (
-        <p className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200 text-sm">
+        <p className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
           {args.errorMessage || "Something went wrong. Please try again."}
         </p>
       )}
@@ -637,7 +637,7 @@ const renderPrimaryButton = (args: PrimaryButtonArgs): React.ReactElement => {
   if (args.isContactStep) {
     return (
       <button
-        className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-5 py-2.5 font-medium text-sm text-zinc-900 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-5 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
         disabled={!args.canSubmit || args.status === "submitting"}
         onClick={args.submit}
         type="button"
@@ -652,7 +652,7 @@ const renderPrimaryButton = (args: PrimaryButtonArgs): React.ReactElement => {
 
   return (
     <button
-      className="rounded-lg border border-zinc-300 bg-zinc-100 px-5 py-2.5 font-medium text-sm text-zinc-900 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+      className="rounded-lg border border-zinc-300 bg-zinc-100 px-5 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
       disabled={args.isOptionStep && !args.canAdvanceOption}
       onClick={args.next}
       type="button"

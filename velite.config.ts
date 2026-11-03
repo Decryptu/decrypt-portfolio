@@ -13,16 +13,16 @@ const projects = defineCollection({
   pattern: "projects/**/*.mdx",
   schema: s
     .object({
-      slug: s.path(),
-      title: s.string(),
-      description: s.string(),
-      date: s.isodate().optional(),
-      published: s.boolean().default(false),
-      url: s.string().optional(),
-      repository: s.string().optional(),
-      tags: s.array(s.string()).optional(),
-      icon: s.string().optional(),
       body: s.mdx(),
+      date: s.isodate().optional(),
+      description: s.string(),
+      icon: s.string().optional(),
+      published: s.boolean().default(false),
+      repository: s.string().optional(),
+      slug: s.path(),
+      tags: s.array(s.string()).optional(),
+      title: s.string(),
+      url: s.string().optional(),
     })
     .transform(computedFields),
 });
@@ -32,16 +32,16 @@ const experiments = defineCollection({
   pattern: "experiments/**/*.mdx",
   schema: s
     .object({
-      slug: s.path(),
-      title: s.string(),
-      description: s.string(),
-      date: s.isodate().optional(),
-      published: s.boolean().default(false),
-      url: s.string().optional(),
-      repository: s.string().optional(),
-      tags: s.array(s.string()).optional(),
-      icon: s.string().optional(),
       body: s.mdx(),
+      date: s.isodate().optional(),
+      description: s.string(),
+      icon: s.string().optional(),
+      published: s.boolean().default(false),
+      repository: s.string().optional(),
+      slug: s.path(),
+      tags: s.array(s.string()).optional(),
+      title: s.string(),
+      url: s.string().optional(),
     })
     .transform(computedFields),
 });
@@ -51,26 +51,17 @@ const pages = defineCollection({
   pattern: "pages/**/*.mdx",
   schema: s
     .object({
+      body: s.mdx(),
+      description: s.string().optional(),
       slug: s.path(),
       title: s.string(),
-      description: s.string().optional(),
-      body: s.mdx(),
     })
     .transform(computedFields),
 });
 
 export default defineConfig({
-  root: "./src/content",
-  output: {
-    data: ".velite",
-    assets: "public/static",
-    base: "/static/",
-    name: "[name]-[hash:6].[ext]",
-    clean: true,
-  },
-  collections: { projects, experiments, pages },
+  collections: { experiments, pages, projects },
   mdx: {
-    remarkPlugins: [],
     rehypePlugins: [
       rehypeSlug,
       [
@@ -84,11 +75,20 @@ export default defineConfig({
         rehypeAutolinkHeadings,
         {
           properties: {
-            className: ["subheading-anchor"],
             ariaLabel: "Link to section",
+            className: ["subheading-anchor"],
           },
         },
       ],
     ],
+    remarkPlugins: [],
   },
+  output: {
+    assets: "public/static",
+    base: "/static/",
+    clean: true,
+    data: ".velite",
+    name: "[name]-[hash:6].[ext]",
+  },
+  root: "./src/content",
 });

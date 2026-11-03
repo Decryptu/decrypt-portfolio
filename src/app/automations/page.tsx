@@ -5,32 +5,32 @@ import { Hero } from "./hero";
 import { SavingsCalculator } from "./savings-calculator";
 
 export const metadata: Metadata = {
-  title: "Automations: Custom Bots That Replace Costly SaaS",
   alternates: { canonical: "/automations" },
   description:
     "Custom bots that replace expensive SaaS subscriptions with API-based automations, at roughly 10× lower cost, with artistic direction baked in.",
   openGraph: {
-    title:
-      "Automations: Custom Bots That Replace Costly SaaS | Decrypt Portfolio",
     description:
       "Custom bots that replace expensive SaaS subscriptions with API-based automations, at roughly 10× lower cost, with artistic direction baked in.",
-    url: "https://decrypt.im/automations",
     images: [
       {
+        alt: "Decrypt Automations",
+        height: 1081,
         url: "https://decrypt.im/og-automations.png",
         width: 1920,
-        height: 1081,
-        alt: "Decrypt Automations",
       },
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
     title:
       "Automations: Custom Bots That Replace Costly SaaS | Decrypt Portfolio",
+    url: "https://decrypt.im/automations",
+  },
+  title: "Automations: Custom Bots That Replace Costly SaaS",
+  twitter: {
+    card: "summary_large_image",
     description:
       "Custom bots that replace expensive SaaS subscriptions with API-based automations, at roughly 10× lower cost, with artistic direction baked in.",
     images: ["https://decrypt.im/og-automations.png"],
+    title:
+      "Automations: Custom Bots That Replace Costly SaaS | Decrypt Portfolio",
   },
 };
 

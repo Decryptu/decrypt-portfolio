@@ -55,8 +55,8 @@ const CardSpotlight: React.FC = () => {
       <div
         className="pointer-events-none absolute -inset-px opacity-0 transition duration-300"
         style={{
-          opacity,
           background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(255,255,255,0.2), transparent 40%)`,
+          opacity,
         }}
       />
       <p className="text-sm text-zinc-200">Card Content</p>

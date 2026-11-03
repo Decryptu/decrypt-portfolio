@@ -52,7 +52,7 @@ export const ProjectsContent: React.FC<Props> = ({
   return (
     <>
       <div className="mx-auto max-w-2xl lg:mx-0">
-        <h2 className="font-bold text-3xl text-zinc-100 tracking-tight sm:text-4xl">
+        <h2 className="text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
           Projects
         </h2>
         <p className="mt-4 text-zinc-400">
@@ -69,7 +69,7 @@ export const ProjectsContent: React.FC<Props> = ({
 
       <div className="flex w-full items-center gap-4">
         <div className="h-px flex-1 bg-zinc-800" />
-        <span className="shrink-0 font-medium text-xs text-zinc-500">
+        <span className="shrink-0 text-xs font-medium text-zinc-500">
           Featured
         </span>
         <div className="h-px flex-1 bg-zinc-800" />
@@ -109,19 +109,19 @@ export const ProjectsContent: React.FC<Props> = ({
                       />
                     ) : null}
                     <h2
-                      className="mt-4 font-bold font-display text-3xl text-zinc-100 group-hover:text-white sm:text-4xl"
+                      className="font-display mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-4xl"
                       id="featured-post"
                     >
                       {featured.title}
                     </h2>
                   </div>
-                  <p className="mt-4 text-zinc-400 leading-8 duration-150 group-hover:text-zinc-300">
+                  <p className="mt-4 leading-8 text-zinc-400 duration-150 group-hover:text-zinc-300">
                     {featured.description}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {featured.tags?.map((tag) => (
                       <span
-                        className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-1 font-medium text-xs text-zinc-200"
+                        className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-200"
                         key={tag}
                       >
                         {tag}
@@ -138,7 +138,7 @@ export const ProjectsContent: React.FC<Props> = ({
             </Card>
           ) : null}
           {showTop2 || showTop3 ? (
-            <div className="mx-auto flex w-full flex-col gap-8 border-gray-900/10 border-t lg:mx-0 lg:border-t-0">
+            <div className="mx-auto flex w-full flex-col gap-8 border-t border-gray-900/10 lg:mx-0 lg:border-t-0">
               {showTop2 && (
                 <Card>
                   <Article project={top2} />
@@ -157,7 +157,7 @@ export const ProjectsContent: React.FC<Props> = ({
       {hasHighlighted && filteredSorted.length > 0 && (
         <div className="hidden w-full items-center gap-4 md:flex">
           <div className="h-px flex-1 bg-zinc-800" />
-          <span className="shrink-0 font-medium text-xs text-zinc-500">
+          <span className="shrink-0 text-xs font-medium text-zinc-500">
             Archive
           </span>
           <div className="h-px flex-1 bg-zinc-800" />

@@ -41,10 +41,10 @@ const Callout: FC<CalloutProps> = ({
 
   // Conditional styling based on the variant
   const variantStyles = {
-    default:
-      "border border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100",
     danger:
       "border border-red-500 bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-100",
+    default:
+      "border border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100",
   };
 
   // Select the correct variant style, defaulting to 'default'
@@ -69,6 +69,32 @@ function clsx(...args: (string | undefined | null)[]) {
 }
 
 const sharedComponents = {
+  a: ({ className, href, ...props }: LinkProps) => (
+    <Link
+      className={`font-medium text-zinc-900 underline underline-offset-4 dark:text-zinc-100 ${className || ""}`}
+      href={href}
+      {...props}
+    />
+  ),
+  blockquote: ({ className, ...props }: ComponentProps) => (
+    <blockquote
+      className={clsx(
+        "mt-6 border-l-2 border-zinc-300 pl-6 text-zinc-800 italic dark:border-zinc-700 dark:text-zinc-200 [&>*]:text-zinc-600 dark:[&>*]:text-zinc-400",
+        className
+      )}
+      {...props}
+    />
+  ),
+  Callout,
+  code: ({ className, ...props }: ComponentProps) => (
+    <code
+      className={clsx(
+        "relative rounded px-[0.3rem] py-[0.2rem] font-mono text-sm font-light text-zinc-600 dark:text-zinc-400",
+        className
+      )}
+      {...props}
+    />
+  ),
   h1: createHeading("h1", "mt-2 scroll-m-20 text-4xl font-bold tracking-tight"),
   h2: createHeading(
     "h2",
@@ -90,12 +116,24 @@ const sharedComponents = {
     "h6",
     "mt-8 scroll-m-20 text-base font-semibold tracking-tight"
   ),
-  a: ({ className, href, ...props }: LinkProps) => (
-    <Link
-      className={`font-medium text-zinc-900 underline underline-offset-4 dark:text-zinc-100 ${className || ""}`}
-      href={href}
+  hr: ({ ...props }) => (
+    <hr
+      className="my-4 border-zinc-200 md:my-8 dark:border-zinc-800"
       {...props}
     />
+  ),
+  Image,
+  img: ({
+    src,
+    ...props
+  }: ImgHTMLAttributes<HTMLImageElement> & {
+    src: string;
+  }) => <ClickableImage alt={props.alt} src={src || ""} />,
+  li: ({ className, ...props }: ComponentProps) => (
+    <li className={clsx("mt-2", className)} {...props} />
+  ),
+  ol: ({ className, ...props }: ComponentProps) => (
+    <ol className={clsx("my-6 ml-6 list-decimal", className)} {...props} />
   ),
   p: ({ className, ...props }: ComponentProps) => (
     <p
@@ -103,45 +141,16 @@ const sharedComponents = {
       {...props}
     />
   ),
-  ul: ({ className, ...props }: ComponentProps) => (
-    <ul className={clsx("my-6 ml-6 list-disc", className)} {...props} />
-  ),
-  ol: ({ className, ...props }: ComponentProps) => (
-    <ol className={clsx("my-6 ml-6 list-decimal", className)} {...props} />
-  ),
-  li: ({ className, ...props }: ComponentProps) => (
-    <li className={clsx("mt-2", className)} {...props} />
-  ),
-  blockquote: ({ className, ...props }: ComponentProps) => (
-    <blockquote
-      className={clsx(
-        "mt-6 border-zinc-300 border-l-2 pl-6 text-zinc-800 italic dark:border-zinc-700 dark:text-zinc-200 [&>*]:text-zinc-600 dark:[&>*]:text-zinc-400",
-        className
-      )}
-      {...props}
-    />
-  ),
-  img: ({
-    src,
-    ...props
-  }: ImgHTMLAttributes<HTMLImageElement> & {
-    src: string;
-  }) => <ClickableImage alt={props.alt} src={src || ""} />,
-  hr: ({ ...props }) => (
-    <hr
-      className="my-4 border-zinc-200 md:my-8 dark:border-zinc-800"
-      {...props}
-    />
-  ),
+  pre: CodeBlock,
   table: ({ className, ...props }: HTMLAttributes<HTMLTableElement>) => (
     <div className="my-6 w-full overflow-y-auto">
       <table className={clsx("w-full", className)} {...props} />
     </div>
   ),
-  tr: ({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) => (
-    <tr
+  td: ({ className, ...props }: ComponentProps) => (
+    <td
       className={clsx(
-        "m-0 border-zinc-300 border-t p-0 even:bg-zinc-100 dark:border-zinc-700 dark:even:bg-zinc-900",
+        "border border-zinc-200 px-4 py-2 text-left dark:border-zinc-700 [&[align=center]]:text-center [&[align=right]]:text-right",
         className
       )}
       {...props}
@@ -156,27 +165,18 @@ const sharedComponents = {
       {...props}
     />
   ),
-  td: ({ className, ...props }: ComponentProps) => (
-    <td
+  tr: ({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) => (
+    <tr
       className={clsx(
-        "border border-zinc-200 px-4 py-2 text-left dark:border-zinc-700 [&[align=center]]:text-center [&[align=right]]:text-right",
+        "m-0 border-t border-zinc-300 p-0 even:bg-zinc-100 dark:border-zinc-700 dark:even:bg-zinc-900",
         className
       )}
       {...props}
     />
   ),
-  pre: CodeBlock,
-  code: ({ className, ...props }: ComponentProps) => (
-    <code
-      className={clsx(
-        "relative rounded px-[0.3rem] py-[0.2rem] font-light font-mono text-sm text-zinc-600 dark:text-zinc-400",
-        className
-      )}
-      {...props}
-    />
+  ul: ({ className, ...props }: ComponentProps) => (
+    <ul className={clsx("my-6 ml-6 list-disc", className)} {...props} />
   ),
-  Image,
-  Callout,
 };
 
 // parse the Velite generated MDX code into a React component function

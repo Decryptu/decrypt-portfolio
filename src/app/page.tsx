@@ -13,22 +13,22 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <div className="flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-linear-to-tl from-black via-zinc-600/20 to-black">
-      <div className="hidden h-px w-screen animate-fade-left animate-glow bg-linear-to-r from-zinc-300/0 via-zinc-300/50 to-zinc-300/0 md:block" />
+      <div className="animate-fade-left animate-glow hidden h-px w-screen bg-linear-to-r from-zinc-300/0 via-zinc-300/50 to-zinc-300/0 md:block" />
       <Suspense fallback={<div>Loading...</div>}>
         <Particles
-          className="absolute inset-0 -z-10 animate-fade-in"
+          className="animate-fade-in absolute inset-0 -z-10"
           quantity={100}
         />
         <Meteors number={10} />
       </Suspense>
       <h1
-        className="z-10 animate-title cursor-default whitespace-nowrap bg-white bg-clip-text pb-4 font-display text-6xl text-edge-outline text-transparent duration-1000 sm:text-8xl md:text-9xl"
+        className="animate-title font-display text-edge-outline z-10 cursor-default bg-white bg-clip-text pb-4 text-6xl whitespace-nowrap text-transparent duration-1000 sm:text-8xl md:text-9xl"
         style={{ fontFamily: "var(--font-calsans)" }}
       >
         Decrypt
       </h1>
-      <div className="hidden h-px w-screen animate-fade-right animate-glow bg-linear-to-r from-zinc-300/0 via-zinc-300/50 to-zinc-300/0 md:block" />
-      <div className="my-16 animate-fade-in text-center">
+      <div className="animate-fade-right animate-glow hidden h-px w-screen bg-linear-to-r from-zinc-300/0 via-zinc-300/50 to-zinc-300/0 md:block" />
+      <div className="animate-fade-in my-16 text-center">
         <h2 className="mx-8 text-base text-zinc-500 md:mx-32 lg:mx-80">
           Hello, I am Decrypt, an independent designer and full-stack developer
           with 10+ years of experience across graphic design, web design, UI/UX,

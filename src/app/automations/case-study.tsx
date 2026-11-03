@@ -21,19 +21,19 @@ interface Stat {
 }
 
 const STATS: readonly Stat[] = [
-  { id: "cost-before", value: "$4,000/yr", label: "Before, with stock photos" },
-  { id: "cost-after", value: "~$300/yr", label: "After, bot + API costs" },
-  { id: "time", value: "~10 min/article", label: "Editor time saved" },
-  { id: "satisfaction", value: "Editor-approved", label: "Quality preserved" },
+  { id: "cost-before", label: "Before, with stock photos", value: "$4,000/yr" },
+  { id: "cost-after", label: "After, bot + API costs", value: "~$300/yr" },
+  { id: "time", label: "Editor time saved", value: "~10 min/article" },
+  { id: "satisfaction", label: "Quality preserved", value: "Editor-approved" },
 ] as const;
 
 export const CaseStudy: React.FC = () => (
   <section className="mx-auto max-w-7xl px-6 py-16 md:py-24 lg:px-8">
     <div className="mx-auto max-w-2xl text-center">
-      <p className="text-sm text-zinc-400 uppercase tracking-wide">
+      <p className="text-sm tracking-wide text-zinc-400 uppercase">
         Case study
       </p>
-      <h2 className="mt-2 font-bold font-display text-3xl text-zinc-100 tracking-tight sm:text-4xl">
+      <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
         Cryptoast: thumbnails on autopilot
       </h2>
       <p className="mt-4 text-zinc-400">
@@ -49,10 +49,10 @@ export const CaseStudy: React.FC = () => (
           className="rounded-xl border border-white/10 bg-white/[0.035] p-5 shadow-sm backdrop-blur"
           key={stat.id}
         >
-          <p className="font-bold font-display text-2xl text-zinc-100">
+          <p className="font-display text-2xl font-bold text-zinc-100">
             {stat.value}
           </p>
-          <p className="mt-1 text-xs text-zinc-400 uppercase tracking-wide">
+          <p className="mt-1 text-xs tracking-wide text-zinc-400 uppercase">
             {stat.label}
           </p>
         </div>
@@ -65,7 +65,7 @@ export const CaseStudy: React.FC = () => (
           className="rounded-2xl border border-white/10 bg-white/[0.035] p-5 shadow-sm backdrop-blur"
           key={pair.id}
         >
-          <p className="mb-3 text-xs text-zinc-400 uppercase tracking-wide">
+          <p className="mb-3 text-xs tracking-wide text-zinc-400 uppercase">
             {pair.label}
           </p>
           <div className="grid grid-cols-2 gap-3">

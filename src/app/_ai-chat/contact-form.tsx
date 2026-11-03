@@ -13,15 +13,15 @@ interface State {
 }
 
 const initial: State = {
+  company: "",
   description: "",
   email: "",
-  company: "",
   honeypot: "",
 };
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-const EMAIL_REGEX = /^.+@.+\..+$/;
+const EMAIL_REGEX = /^.+@.+\..+$/u;
 
 export const ContactForm: React.FC = () => {
   const [state, setState] = useState<State>(initial);
@@ -53,15 +53,15 @@ export const ContactForm: React.FC = () => {
     setErrorMessage("");
     const result = await submitContact(
       {
-        kind: "ai-chat",
+        company: state.company || undefined,
         description: state.description,
         email: state.email,
-        company: state.company || undefined,
+        kind: "ai-chat",
       },
       {
-        honeypot: state.honeypot,
-        captchaToken: captcha.token,
         captchaAnswer,
+        captchaToken: captcha.token,
+        honeypot: state.honeypot,
       }
     );
     if (result.ok) {
@@ -84,7 +84,7 @@ export const ContactForm: React.FC = () => {
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-900">
           <Check className="h-6 w-6" />
         </div>
-        <h3 className="font-display font-medium text-2xl text-zinc-100">
+        <h3 className="font-display text-2xl font-medium text-zinc-100">
           Sent.
         </h3>
         <p className="mt-2 text-zinc-400">
@@ -108,7 +108,7 @@ export const ContactForm: React.FC = () => {
     >
       <div className="grid gap-5">
         <label className="block">
-          <span className="mb-1 block text-xs text-zinc-400 uppercase tracking-wide">
+          <span className="mb-1 block text-xs tracking-wide text-zinc-400 uppercase">
             Project description
           </span>
           <textarea
@@ -122,7 +122,7 @@ export const ContactForm: React.FC = () => {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs text-zinc-400 uppercase tracking-wide">
+          <span className="mb-1 block text-xs tracking-wide text-zinc-400 uppercase">
             Email
           </span>
           <input
@@ -136,7 +136,7 @@ export const ContactForm: React.FC = () => {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs text-zinc-400 uppercase tracking-wide">
+          <span className="mb-1 block text-xs tracking-wide text-zinc-400 uppercase">
             Company (optional)
           </span>
           <input
@@ -167,7 +167,7 @@ export const ContactForm: React.FC = () => {
         </label>
         {captcha && (
           <label className="block">
-            <span className="mb-1 block text-xs text-zinc-400 uppercase tracking-wide">
+            <span className="mb-1 block text-xs tracking-wide text-zinc-400 uppercase">
               Quick check: {captcha.question} = ?
             </span>
             <input
@@ -181,14 +181,14 @@ export const ContactForm: React.FC = () => {
       </div>
 
       {status === "error" && (
-        <p className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200 text-sm">
+        <p className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
           {errorMessage || "Something went wrong. Please try again."}
         </p>
       )}
 
       <div className="mt-6 flex justify-end">
         <button
-          className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-5 py-2.5 font-medium text-sm text-zinc-900 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-5 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
           disabled={!canSubmit || status === "submitting"}
           type="submit"
         >

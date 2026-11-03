@@ -57,8 +57,8 @@ const CardTilt: React.FC = () => {
       }}
       type="button"
     >
-      <div className="group relative flex h-full w-full select-none items-center justify-center rounded-lg border border-zinc-500 bg-gradient-to-tr from-zinc-600 to-zinc-400 font-light text-sm text-zinc-300">
-        <span className="bg-gradient-to-t from-zinc-300 to-white bg-clip-text font-bold text-md text-transparent">
+      <div className="group relative flex h-full w-full items-center justify-center rounded-lg border border-zinc-500 bg-gradient-to-tr from-zinc-600 to-zinc-400 text-sm font-light text-zinc-300 select-none">
+        <span className="text-md bg-gradient-to-t from-zinc-300 to-white bg-clip-text font-bold text-transparent">
           Hover me
         </span>
       </div>

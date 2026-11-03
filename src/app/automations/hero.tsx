@@ -13,28 +13,28 @@ import {
 
 const FLOW_ROWS = [
   {
-    id: "stock",
-    before: "Shutterstock",
     after: "Thumbnail bot",
+    before: "Shutterstock",
     cost: "$4,000/yr",
-    saved: "$3,700 saved",
     Icon: ImageIcon,
+    id: "stock",
+    saved: "$3,700 saved",
   },
   {
-    id: "editor",
-    before: "Low-quality editor",
     after: "Article publishing bot",
+    before: "Low-quality editor",
     cost: "$3,000/mo",
-    saved: "Writes and publishes",
     Icon: Newspaper,
+    id: "editor",
+    saved: "Writes and publishes",
   },
   {
-    id: "canva",
-    before: "Canva templates",
     after: "Infographic bot",
+    before: "Canva templates",
     cost: "$360/yr",
-    saved: "On-brand visuals",
     Icon: Presentation,
+    id: "canva",
+    saved: "On-brand visuals",
   },
 ] as const;
 
@@ -48,7 +48,7 @@ export const Hero: React.FC = () => {
     <section className="relative flex min-h-[92vh] items-center justify-center overflow-hidden bg-black px-6 pt-24 pb-16">
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:80px_80px] opacity-40"
+        className="absolute inset-0 bg-[size:80px_80px] bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] opacity-40"
       />
       <div
         aria-hidden="true"
@@ -60,12 +60,12 @@ export const Hero: React.FC = () => {
       />
 
       <div className="relative mx-auto w-full max-w-5xl text-center">
-        <div className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-lime-300/20 bg-lime-300/10 px-3 py-1 font-mono text-lime-200 text-xs">
+        <div className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-lime-300/20 bg-lime-300/10 px-3 py-1 font-mono text-xs text-lime-200">
           <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
           subscription replacement systems
         </div>
         <h1
-          className="mx-auto max-w-4xl cursor-default text-balance bg-gradient-to-b from-white to-zinc-500 bg-clip-text pb-2 font-display text-4xl text-transparent leading-[1.12] sm:text-5xl md:text-6xl"
+          className="font-display mx-auto max-w-4xl cursor-default bg-gradient-to-b from-white to-zinc-500 bg-clip-text pb-2 text-4xl leading-[1.12] text-balance text-transparent sm:text-5xl md:text-6xl"
           style={{ fontFamily: "var(--font-calsans)" }}
         >
           Replace your subscriptions with bots that don't look like AI slop.
@@ -83,7 +83,7 @@ export const Hero: React.FC = () => {
         </p>
         <div className="mt-12 flex justify-center">
           <button
-            className="group flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-6 py-3 font-medium text-sm text-zinc-900 shadow-[0_0_40px_rgba(255,255,255,0.12)] transition-colors hover:bg-white"
+            className="group flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-6 py-3 text-sm font-medium text-zinc-900 shadow-[0_0_40px_rgba(255,255,255,0.12)] transition-colors hover:bg-white"
             onClick={scrollToCalc}
             type="button"
           >
@@ -105,13 +105,13 @@ const AutomationHeroVisual: React.FC = () => (
   >
     <div className="absolute -inset-px rounded-[2rem] bg-[linear-gradient(135deg,rgba(255,255,255,0.22),transparent_35%,rgba(126,164,91,0.24))] opacity-60" />
     <div className="relative overflow-hidden rounded-[1.6rem] border border-white/10 bg-[linear-gradient(145deg,rgba(39,39,42,0.96),rgba(0,0,0,0.94))]">
-      <div className="flex items-center justify-between border-white/10 border-b px-4 py-3">
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
         <div className="flex items-center gap-2 text-zinc-300">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-lime-300/25 bg-lime-300/15 text-lime-200">
             <Bot className="h-4 w-4" strokeWidth={1.5} />
           </span>
           <div>
-            <p className="font-medium text-sm text-zinc-100">Automation desk</p>
+            <p className="text-sm font-medium text-zinc-100">Automation desk</p>
             <p className="font-mono text-[11px] text-zinc-500">
               assets, articles, infographics
             </p>
@@ -133,7 +133,7 @@ const AutomationHeroVisual: React.FC = () => (
                 <row.Icon className="h-4 w-4" strokeWidth={1.5} />
               </span>
               <div className="min-w-0">
-                <p className="truncate font-medium text-sm text-zinc-100">
+                <p className="truncate text-sm font-medium text-zinc-100">
                   {row.before}
                 </p>
                 <p className="font-mono text-[11px] text-zinc-500">
@@ -151,7 +151,7 @@ const AutomationHeroVisual: React.FC = () => (
                 )}
               </span>
               <div className="min-w-0">
-                <p className="truncate font-medium text-sm text-zinc-100">
+                <p className="truncate text-sm font-medium text-zinc-100">
                   {row.after}
                 </p>
                 <p className="font-mono text-[11px] text-lime-200/80">

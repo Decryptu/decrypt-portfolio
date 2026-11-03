@@ -39,22 +39,22 @@ interface SocialLinkProps {
 
 const socials: readonly SocialLinkProps[] = [
   {
-    icon: <SimpleIcon iconData={siX} size={20} />,
-    href: "https://x.com/decrypttv",
-    label: "X (Twitter)",
     handle: "@DecryptTV",
+    href: "https://x.com/decrypttv",
+    icon: <SimpleIcon iconData={siX} size={20} />,
+    label: "X (Twitter)",
   },
   {
-    icon: <Mail size={20} />,
-    href: "mailto:louis.vicomte@protonmail.com",
-    label: "Email",
     handle: "louis.vicomte@proton.me",
+    href: "mailto:louis.vicomte@protonmail.com",
+    icon: <Mail size={20} />,
+    label: "Email",
   },
   {
-    icon: <SimpleIcon iconData={siGithub} size={20} />,
-    href: "https://github.com/Decryptu",
-    label: "GitHub",
     handle: "Decryptu",
+    href: "https://github.com/Decryptu",
+    icon: <SimpleIcon iconData={siGithub} size={20} />,
+    label: "GitHub",
   },
 ] as const;
 

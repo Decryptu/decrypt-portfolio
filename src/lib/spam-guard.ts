@@ -36,7 +36,7 @@ async function hmac(data: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(CAPTCHA_SECRET),
-    { name: "HMAC", hash: "SHA-256" },
+    { hash: "SHA-256", name: "HMAC" },
     false,
     ["sign"]
   );
@@ -164,11 +164,11 @@ export function containsBannedKeyword(
   return BANNED_KEYWORDS.some((kw) => haystack.includes(kw));
 }
 
-const WHITESPACE_RE = /\s/;
-const LETTER_RE = /[a-zA-Z]/g;
-const VOWEL_RE = /[aeiouAEIOU]/g;
-const LOWERCASE_RE = /[a-z]/;
-const UPPERCASE_RE = /[A-Z]/;
+const WHITESPACE_RE = /\s/u;
+const LETTER_RE = /[a-zA-Z]/gu;
+const VOWEL_RE = /[aeiouAEIOU]/gu;
+const LOWERCASE_RE = /[a-z]/u;
+const UPPERCASE_RE = /[A-Z]/u;
 
 /**
  * Bot form-fillers often drop random alphanumeric strings (no spaces, mixed

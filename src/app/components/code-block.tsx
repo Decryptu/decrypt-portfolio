@@ -50,7 +50,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ children, className }) => {
     <div className="group relative">
       <button
         aria-label="Copy code to clipboard"
-        className="absolute top-2 right-2 z-20 rounded bg-zinc-800 p-1 text-white opacity-0 transition-opacity hover:bg-zinc-700 focus:opacity-100 group-hover:opacity-100"
+        className="absolute top-2 right-2 z-20 rounded bg-zinc-800 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-zinc-700 focus:opacity-100"
         onClick={() => copyToClipboard(extractText(children))}
         title="Copy to Clipboard"
         type="button"

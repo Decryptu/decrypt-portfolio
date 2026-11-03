@@ -72,7 +72,7 @@ export default async function PostPage({ params }: Props) {
       <Header project={project} views={0} />
 
       <div className="mx-auto flex max-w-6xl gap-8 px-4 py-12">
-        <article className="prose prose-zinc dark:prose-invert prose-quoteless min-w-0 max-w-4xl flex-1">
+        <article className="prose prose-zinc dark:prose-invert prose-quoteless max-w-4xl min-w-0 flex-1">
           <Mdx code={project.body} />
         </article>
         <aside className="hidden w-56 shrink-0 lg:block">

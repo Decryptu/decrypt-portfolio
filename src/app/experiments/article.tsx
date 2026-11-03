@@ -28,7 +28,7 @@ export const Article: React.FC<Props> = ({ experiment }) => {
     >
       <article className="flex h-full flex-col p-4 md:p-8">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-zinc-200 drop-shadow-orange duration-1000 group-hover:border-zinc-200 group-hover:text-white">
+          <span className="drop-shadow-orange text-xs text-zinc-200 duration-1000 group-hover:border-zinc-200 group-hover:text-white">
             {experimentDate ? (
               <time dateTime={experimentDate.toISOString()}>
                 {dateFormatter.format(experimentDate)}
@@ -49,7 +49,7 @@ export const Article: React.FC<Props> = ({ experiment }) => {
               name={experiment.icon}
             />
           ) : null}
-          <h2 className="z-20 font-display font-medium text-xl text-zinc-200 duration-1000 group-hover:text-white lg:text-3xl">
+          <h2 className="font-display z-20 text-xl font-medium text-zinc-200 duration-1000 group-hover:text-white lg:text-3xl">
             {experiment.title}
           </h2>
         </div>
@@ -59,7 +59,7 @@ export const Article: React.FC<Props> = ({ experiment }) => {
         <div className="mt-4 flex flex-wrap gap-2">
           {experiment.tags?.map((tag) => (
             <span
-              className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-1 font-medium text-xs text-zinc-200"
+              className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-200"
               key={tag}
             >
               {tag}

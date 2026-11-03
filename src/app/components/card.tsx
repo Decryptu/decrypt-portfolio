@@ -6,12 +6,12 @@ import React, { type PropsWithChildren, useCallback } from "react";
 
 export const Card: React.FC<PropsWithChildren> = React.memo(({ children }) => {
   const mouseX = useSpring(0, {
-    stiffness: 500,
     damping: 100,
+    stiffness: 500,
   });
   const mouseY = useSpring(0, {
-    stiffness: 500,
     damping: 100,
+    stiffness: 500,
   });
 
   // Create a throttled onMouseMove handler
@@ -39,7 +39,7 @@ export const Card: React.FC<PropsWithChildren> = React.memo(({ children }) => {
       onMouseMove={onMouseMove}
     >
       <div className="pointer-events-none">
-        <div className="absolute inset-0 z-0 transition duration-1000 [mask-image:linear-gradient(black,transparent)]" />
+        <div className="absolute inset-0 z-0 [mask-image:linear-gradient(black,transparent)] transition duration-1000" />
         <motion.div
           className="absolute inset-0 z-1 bg-gradient-to-br via-zinc-100/10 opacity-100 transition duration-1000 group-hover:opacity-50"
           style={style}

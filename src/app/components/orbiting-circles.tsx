@@ -26,7 +26,7 @@ export default function OrbitingCircles({
         >
           <title>Orbit path</title>
           <circle
-            className="stroke-1 stroke-zinc-500/25"
+            className="stroke-zinc-500/25 stroke-1"
             cx="50%"
             cy="50%"
             fill="none"

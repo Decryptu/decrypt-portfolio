@@ -50,7 +50,7 @@ export default function Particles({
   const circles = useRef<Circle[]>([]);
   const mousePosition = useMousePosition();
   const mouse = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const canvasSize = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+  const canvasSize = useRef<{ w: number; h: number }>({ h: 0, w: 0 });
   const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio;
 
   // Memoize functions to prevent them from being recreated on every render.
@@ -90,16 +90,16 @@ export default function Particles({
     const x = Math.floor(Math.random() * canvasSize.current.w);
     const y = Math.floor(Math.random() * canvasSize.current.h);
     return {
-      x,
-      y,
-      translateX: 0,
-      translateY: 0,
-      size: Math.floor(Math.random() * 2) + 0.1,
       alpha: 0,
-      targetAlpha: Number.parseFloat((Math.random() * 0.6 + 0.1).toFixed(1)),
       dx: (Math.random() - 0.5) * 0.2,
       dy: (Math.random() - 0.5) * 0.2,
       magnetism: 0.1 + Math.random() * 4,
+      size: Math.floor(Math.random() * 2) + 0.1,
+      targetAlpha: Number.parseFloat((Math.random() * 0.6 + 0.1).toFixed(1)),
+      translateX: 0,
+      translateY: 0,
+      x,
+      y,
     };
   }, []);
 

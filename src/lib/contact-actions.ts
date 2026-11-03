@@ -16,25 +16,25 @@ const FROM_ADDRESS = process.env.RESEND_FROM ?? "onboarding@resend.dev";
 const TO_ADDRESS = process.env.CONTACT_EMAIL ?? "";
 
 const automationSchema = z.object({
-  kind: z.literal("automation"),
   category: z.string().min(1),
   categoryOther: z.string().optional(),
+  company: z.string().optional(),
+  email: z.string().email(),
+  estimateLabel: z.string().min(1),
+  freeText: z.string().optional(),
+  kind: z.literal("automation"),
   mode: z.string().min(1),
   modeOther: z.string().optional(),
+  name: z.string().optional(),
   platform: z.string().min(1),
   platformOther: z.string().optional(),
-  freeText: z.string().optional(),
-  email: z.string().email(),
-  name: z.string().optional(),
-  company: z.string().optional(),
-  estimateLabel: z.string().min(1),
 });
 
 const aiChatSchema = z.object({
-  kind: z.literal("ai-chat"),
+  company: z.string().optional(),
   description: z.string().min(1),
   email: z.string().email(),
-  company: z.string().optional(),
+  kind: z.literal("ai-chat"),
 });
 
 const inputSchema = z.discriminatedUnion("kind", [
@@ -104,7 +104,7 @@ const renderAutomation = (
   </table>
 </div>`;
 
-  return { subject, html };
+  return { html, subject };
 };
 
 const renderAiChat = (
@@ -121,7 +121,7 @@ const renderAiChat = (
     </tbody>
   </table>
 </div>`;
-  return { subject, html };
+  return { html, subject };
 };
 
 const looksLikeSpam = (data: z.infer<typeof inputSchema>): boolean =>
@@ -174,7 +174,7 @@ export async function submitContact(
 ): Promise<ContactResult> {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: "Invalid form data" };
+    return { error: "Invalid form data", ok: false };
   }
 
   const ipHash = await getClientIpHash();
@@ -190,17 +190,17 @@ export async function submitContact(
   );
   if (!captchaOk) {
     return {
-      ok: false,
-      error: "That answer isn't quite right, please try again.",
       captchaError: true,
+      error: "That answer isn't quite right, please try again.",
+      ok: false,
     };
   }
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!(apiKey && TO_ADDRESS)) {
     return {
-      ok: false,
       error: "Email is not configured on the server",
+      ok: false,
     };
   }
 
@@ -213,20 +213,20 @@ export async function submitContact(
     const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
       from: FROM_ADDRESS,
-      to: TO_ADDRESS,
+      html,
       replyTo: parsed.data.email,
       subject,
-      html,
+      to: TO_ADDRESS,
     });
 
     if (error) {
-      return { ok: false, error: error.message ?? "Failed to send email" };
+      return { error: error.message ?? "Failed to send email", ok: false };
     }
 
     return { ok: true };
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Unexpected error sending email";
-    return { ok: false, error: message };
+    return { error: message, ok: false };
   }
 }

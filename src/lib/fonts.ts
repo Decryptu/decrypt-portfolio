@@ -4,48 +4,48 @@ export const geistSans = localFont({
   src: [
     {
       path: "../../public/fonts/Geist/Geist-Thin.woff2",
-      weight: "100",
       style: "normal",
+      weight: "100",
     },
     {
       path: "../../public/fonts/Geist/Geist-UltraLight.woff2",
-      weight: "200",
       style: "normal",
+      weight: "200",
     },
     {
       path: "../../public/fonts/Geist/Geist-Light.woff2",
-      weight: "300",
       style: "normal",
+      weight: "300",
     },
     {
       path: "../../public/fonts/Geist/Geist-Regular.woff2",
-      weight: "400",
       style: "normal",
+      weight: "400",
     },
     {
       path: "../../public/fonts/Geist/Geist-Medium.woff2",
-      weight: "500",
       style: "normal",
+      weight: "500",
     },
     {
       path: "../../public/fonts/Geist/Geist-SemiBold.woff2",
-      weight: "600",
       style: "normal",
+      weight: "600",
     },
     {
       path: "../../public/fonts/Geist/Geist-Bold.woff2",
-      weight: "700",
       style: "normal",
+      weight: "700",
     },
     {
       path: "../../public/fonts/Geist/Geist-Black.woff2",
-      weight: "800",
       style: "normal",
+      weight: "800",
     },
     {
       path: "../../public/fonts/Geist/Geist-UltraBlack.woff2",
-      weight: "900",
       style: "normal",
+      weight: "900",
     },
   ],
   variable: "--font-geist-sans",
@@ -53,7 +53,7 @@ export const geistSans = localFont({
 
 export const calSans = localFont({
   src: "../../public/fonts/CalSans-SemiBold.ttf",
+  style: "normal",
   variable: "--font-calsans",
   weight: "600",
-  style: "normal",
 });

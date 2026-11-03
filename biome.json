@@ -7,5 +7,27 @@
   ],
   "files": {
     "includes": ["!!**/*.mdx"]
+  },
+  "linter": {
+    "rules": {
+      "complexity": {
+        "noRedundantDefaultExport": "off",
+        "useMathMinMax": "off"
+      },
+      "performance": {
+        "noJsxPropsBind": "off"
+      },
+      "style": {
+        "noIncrementDecrement": "off",
+        "useDestructuring": "off",
+        "useDomQuerySelector": "off",
+        "useNamedCaptureGroup": "off"
+      },
+      "suspicious": {
+        "noLeakedRender": "off",
+        "noUnnecessaryConditions": "off",
+        "useBaseline": "off"
+      }
+    }
   }
 }

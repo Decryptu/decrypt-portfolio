@@ -19,8 +19,8 @@ const NavigationBar = () => {
     tooltip: string | null;
   }>({
     currentPath: "/",
-    isSubMenuVisible: false,
     isFirstLoad: true,
+    isSubMenuVisible: false,
     tooltip: null,
   });
   const ellipsisRef = useRef<HTMLButtonElement>(null);
@@ -69,18 +69,18 @@ const NavigationBar = () => {
   }, [state.isSubMenuVisible]);
 
   const navItems = [
-    { path: "/", Icon: Home, label: "Home" },
+    { Icon: Home, label: "Home", path: "/" },
     {
-      path: "/projects",
       Icon: BriefcaseBusiness,
       label: "Projects",
+      path: "/projects",
     },
     {
-      path: "/automations",
       Icon: Bot,
       label: "Automations",
+      path: "/automations",
     },
-    { path: "/contact", Icon: Contact, label: "Contact" },
+    { Icon: Contact, label: "Contact", path: "/contact" },
   ] as const;
 
   const isMobile = () => window.innerWidth < 768 || "ontouchstart" in window;
@@ -93,7 +93,7 @@ const NavigationBar = () => {
       style={{ zIndex: 1000 }}
     >
       {/* Gradient stroke wrapper */}
-      <div className="rounded-lg bg-gradient-to-br from-0% from-zinc-500 to-50% to-zinc-800 p-px shadow-lg">
+      <div className="rounded-lg bg-gradient-to-br from-zinc-500 from-0% to-zinc-800 to-50% p-px shadow-lg">
         <div className="flex items-center space-x-2 rounded-lg bg-gradient-to-b from-zinc-800 to-zinc-800 p-1">
           {navItems.map(({ path, Icon, label }) => (
             <Link
@@ -126,7 +126,7 @@ const NavigationBar = () => {
                 strokeWidth={1.25}
               />
               {state.tooltip === label && (
-                <span className="absolute -top-10 left-1/2 -translate-x-1/2 transform whitespace-nowrap rounded bg-gradient-to-b from-zinc-800 to-zinc-800 px-2 py-1 text-xs text-zinc-50 shadow-lg">
+                <span className="absolute -top-10 left-1/2 -translate-x-1/2 transform rounded bg-gradient-to-b from-zinc-800 to-zinc-800 px-2 py-1 text-xs whitespace-nowrap text-zinc-50 shadow-lg">
                   {label}
                 </span>
               )}
@@ -153,7 +153,7 @@ const NavigationBar = () => {
           >
             <Ellipsis className="h-6 w-6 stroke-zinc-50" strokeWidth={1.5} />
             {state.tooltip === "More" && (
-              <span className="absolute -top-10 left-1/2 -translate-x-1/2 transform whitespace-nowrap rounded bg-gradient-to-b from-zinc-800 to-zinc-800 px-2 py-1 text-xs text-zinc-50 shadow-lg">
+              <span className="absolute -top-10 left-1/2 -translate-x-1/2 transform rounded bg-gradient-to-b from-zinc-800 to-zinc-800 px-2 py-1 text-xs whitespace-nowrap text-zinc-50 shadow-lg">
                 More
               </span>
             )}
@@ -165,7 +165,7 @@ const NavigationBar = () => {
       {state.isSubMenuVisible && (
         <div className="absolute bottom-14 left-1/2 translate-x-6 transform shadow-lg">
           {/* Gradient stroke wrapper for submenu */}
-          <div className="rounded-lg bg-gradient-to-br from-0% from-zinc-600 to-35% to-zinc-800 p-px">
+          <div className="rounded-lg bg-gradient-to-br from-zinc-600 from-0% to-zinc-800 to-35% p-px">
             <div
               className="rounded-lg bg-gradient-to-b from-zinc-800 to-zinc-800 py-2 text-zinc-50 hover:text-zinc-50"
               ref={subMenuRef}

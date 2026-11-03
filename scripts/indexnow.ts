@@ -12,7 +12,7 @@ async function getSitemapUrls(): Promise<string[]> {
     throw new Error(`Failed to fetch sitemap: ${response.status}`);
   }
   const xml = await response.text();
-  return [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+  return [...xml.matchAll(/<loc>(.*?)<\/loc>/gu)].map((match) => match[1]);
 }
 
 const cliUrls = process.argv.slice(2);

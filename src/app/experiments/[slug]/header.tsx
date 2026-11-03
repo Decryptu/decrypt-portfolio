@@ -54,14 +54,14 @@ export const Header: React.FC<Props> = ({ experiment, views }) => {
   const links: { label: string; href: string }[] = [];
   if (experiment.repository) {
     links.push({
-      label: "Github",
       href: "https://github.com/Decryptu",
+      label: "Github",
     });
   }
   if (experiment.url) {
     links.push({
-      label: "Website",
       href: experiment.url,
+      label: "Website",
     });
   }
 
@@ -81,14 +81,14 @@ export const Header: React.FC<Props> = ({ experiment, views }) => {
     let ignore = false;
 
     fetch("/api/incr", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify({
         slug: experiment.slugAsParams,
         type: "experiments",
       }),
+      headers: {
+        "Content-Type": "application/json",
+      },
+      method: "POST",
     })
       .then(async (response) => {
         if (!response.ok) {
@@ -162,19 +162,19 @@ export const Header: React.FC<Props> = ({ experiment, views }) => {
           </Link>
         </div>
       </div>
-      <div className="container relative isolate mx-auto overflow-hidden py-24 sm:py-32">
+      <div className="relative isolate container mx-auto overflow-hidden py-24 sm:py-32">
         <div className="mx-auto flex max-w-7xl flex-col items-center px-6 text-center lg:px-8">
           <div className="mx-auto max-w-2xl lg:mx-0">
-            <h1 className="font-bold font-display text-4xl text-white tracking-tight sm:text-6xl">
+            <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-6xl">
               {experiment.title}
             </h1>
-            <p className="mt-6 text-lg text-zinc-300 leading-8">
+            <p className="mt-6 text-lg leading-8 text-zinc-300">
               {experiment.description}
             </p>
           </div>
 
           <div className="mx-auto mt-10 max-w-2xl lg:mx-0 lg:max-w-none">
-            <div className="grid grid-cols-1 gap-x-8 gap-y-6 font-semibold text-base text-white leading-7 sm:grid-cols-2 md:flex lg:gap-x-10">
+            <div className="grid grid-cols-1 gap-x-8 gap-y-6 text-base leading-7 font-semibold text-white sm:grid-cols-2 md:flex lg:gap-x-10">
               {links.map((link) => (
                 <Link href={link.href} key={link.label} target="_blank">
                   {link.label} <span aria-hidden="true">&rarr;</span>

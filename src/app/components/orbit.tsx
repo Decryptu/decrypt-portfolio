@@ -5,7 +5,7 @@ import OrbitingCircles from "@/app/components/orbiting-circles";
 export function OrbitingCirclesDemo() {
   return (
     <div className="relative flex h-[500px] w-full max-w-[32rem] items-center justify-center overflow-hidden">
-      <span className="pointer-events-none z-10 whitespace-pre-wrap bg-gradient-to-b from-black to-zinc-300/80 bg-clip-text text-center font-semibold text-6xl text-transparent leading-none dark:from-white dark:to-slate-900/10">
+      <span className="pointer-events-none z-10 bg-gradient-to-b from-black to-zinc-300/80 bg-clip-text text-center text-6xl leading-none font-semibold whitespace-pre-wrap text-transparent dark:from-white dark:to-slate-900/10">
         Decrypt
       </span>
 

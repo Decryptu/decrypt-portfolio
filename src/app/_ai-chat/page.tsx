@@ -11,29 +11,29 @@ import Image from "next/image";
 import { ContactForm } from "./contact-form";
 
 export const metadata: Metadata = {
-  title: "AI Chat",
   description:
     "AI agents connected to your existing database. Multilingual answers to your users, sourced from your real content, not hallucinations.",
   openGraph: {
-    title: "AI Chat | Decrypt",
     description:
       "AI agents connected to your existing database. Multilingual answers to your users, sourced from your real content, not hallucinations.",
-    url: "https://decrypt.im/ai-chat",
     images: [
       {
+        alt: "Decrypt AI Chat",
+        height: 1081,
         url: "https://decrypt.im/og-ai-chat.png",
         width: 1920,
-        height: 1081,
-        alt: "Decrypt AI Chat",
       },
     ],
+    title: "AI Chat | Decrypt",
+    url: "https://decrypt.im/ai-chat",
   },
+  title: "AI Chat",
   twitter: {
     card: "summary_large_image",
-    title: "AI Chat | Decrypt",
     description:
       "AI agents connected to your existing database. Multilingual answers to your users, sourced from your real content, not hallucinations.",
     images: ["https://decrypt.im/og-ai-chat.png"],
+    title: "AI Chat | Decrypt",
   },
 };
 
@@ -54,7 +54,7 @@ const Hero: React.FC = () => (
   <section className="relative isolate flex min-h-[88vh] items-center justify-center overflow-hidden bg-black px-6 pt-24 pb-16">
     <div
       aria-hidden="true"
-      className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:80px_80px] opacity-30"
+      className="absolute inset-0 bg-[size:80px_80px] bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] opacity-30"
     />
     <div
       aria-hidden="true"
@@ -66,12 +66,12 @@ const Hero: React.FC = () => (
     />
 
     <div className="relative mx-auto w-full max-w-5xl text-center">
-      <div className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-blue-300/20 bg-blue-400/10 px-3 py-1 font-mono text-blue-100 text-xs">
+      <div className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-blue-300/20 bg-blue-400/10 px-3 py-1 font-mono text-xs text-blue-100">
         <Search className="h-3.5 w-3.5" strokeWidth={1.5} />
         retrieval with citations
       </div>
       <h1
-        className="z-10 mx-auto max-w-4xl cursor-default text-balance bg-gradient-to-b from-white to-zinc-500 bg-clip-text pb-2 font-display text-4xl text-transparent leading-[1.12] sm:text-5xl md:text-6xl"
+        className="font-display z-10 mx-auto max-w-4xl cursor-default bg-gradient-to-b from-white to-zinc-500 bg-clip-text pb-2 text-4xl leading-[1.12] text-balance text-transparent sm:text-5xl md:text-6xl"
         style={{ fontFamily: "var(--font-calsans)" }}
       >
         Your database, queryable in any language.
@@ -82,7 +82,7 @@ const Hero: React.FC = () => (
       </p>
       <div className="mt-12 flex justify-center">
         <a
-          className="group flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-6 py-3 font-medium text-sm text-zinc-900 shadow-[0_0_40px_rgba(255,255,255,0.12)] transition-colors hover:bg-white"
+          className="group flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-6 py-3 text-sm font-medium text-zinc-900 shadow-[0_0_40px_rgba(255,255,255,0.12)] transition-colors hover:bg-white"
           href="#contact"
         >
           Start a project
@@ -113,11 +113,11 @@ const AiChatHeroVisual: React.FC = () => (
 
       <div className="mt-3 grid gap-3 md:grid-cols-[1fr_0.8fr]">
         <div className="rounded-2xl border border-white/10 bg-black/35 p-4">
-          <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-500 uppercase tracking-wide">
+          <div className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-zinc-500 uppercase">
             <Database className="h-3.5 w-3.5" strokeWidth={1.5} />
             answer
           </div>
-          <p className="mt-4 text-sm text-zinc-200 leading-6">
+          <p className="mt-4 text-sm leading-6 text-zinc-200">
             Start with the Solana guide, then open staking. The answer cites the
             live market row and the two source articles.
           </p>
@@ -128,7 +128,7 @@ const AiChatHeroVisual: React.FC = () => (
         </div>
 
         <div className="rounded-2xl border border-blue-300/15 bg-blue-400/10 p-4">
-          <div className="flex items-center gap-2 font-mono text-[11px] text-blue-100 uppercase tracking-wide">
+          <div className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-blue-100 uppercase">
             <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
             retrieval score
           </div>
@@ -166,29 +166,29 @@ interface Step {
 
 const STEPS: readonly Step[] = [
   {
-    id: "connect",
-    icon: Plug,
-    title: "Connect your data sources",
     description: "CMS, database, API: wherever your content lives.",
+    icon: Plug,
+    id: "connect",
+    title: "Connect your data sources",
   },
   {
-    id: "build",
-    icon: Database,
-    title: "I build the retrieval layer",
     description: "RAG, embeddings, vector search, tuned to your content.",
+    icon: Database,
+    id: "build",
+    title: "I build the retrieval layer",
   },
   {
-    id: "embed",
-    icon: MessageSquare,
-    title: "Embed the chat",
     description: "Drop the widget on your site, or expose it via API.",
+    icon: MessageSquare,
+    id: "embed",
+    title: "Embed the chat",
   },
 ] as const;
 
 const HowItWorks: React.FC = () => (
   <section className="mx-auto max-w-7xl px-6 py-16 md:py-24 lg:px-8">
     <div className="mx-auto max-w-2xl text-center">
-      <h2 className="font-bold font-display text-3xl text-zinc-100 tracking-tight sm:text-4xl">
+      <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
         How it works
       </h2>
     </div>
@@ -206,7 +206,7 @@ const HowItWorks: React.FC = () => (
               </span>
               <span className="font-mono text-xs text-zinc-500">0{i + 1}</span>
             </div>
-            <h3 className="mt-4 font-display font-medium text-xl text-zinc-100">
+            <h3 className="font-display mt-4 text-xl font-medium text-zinc-100">
               {step.title}
             </h3>
             <p className="mt-2 text-sm text-zinc-400">{step.description}</p>
@@ -220,8 +220,8 @@ const HowItWorks: React.FC = () => (
 const UseCase: React.FC = () => (
   <section className="mx-auto max-w-7xl px-6 py-16 md:py-24 lg:px-8">
     <div className="mx-auto max-w-2xl text-center">
-      <p className="text-sm text-zinc-400 uppercase tracking-wide">Use cases</p>
-      <h2 className="mt-2 font-bold font-display text-3xl text-zinc-100 tracking-tight sm:text-4xl">
+      <p className="text-sm tracking-wide text-zinc-400 uppercase">Use cases</p>
+      <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
         Internal AI chats connected to real product data
       </h2>
       <p className="mt-4 text-zinc-400">
@@ -309,20 +309,20 @@ const UseCasePanel: React.FC<UseCasePanelProps> = ({
         reverse ? "lg:order-2" : ""
       }`}
     >
-      <p className="w-fit rounded-full border border-blue-300/20 bg-blue-400/10 px-3 py-1 font-mono text-blue-100 text-xs">
+      <p className="w-fit rounded-full border border-blue-300/20 bg-blue-400/10 px-3 py-1 font-mono text-xs text-blue-100">
         {eyebrow}
       </p>
-      <h3 className="mt-5 font-display font-medium text-2xl text-zinc-100">
+      <h3 className="font-display mt-5 text-2xl font-medium text-zinc-100">
         {title}
       </h3>
-      <p className="mt-3 text-sm text-zinc-400 leading-6">{body}</p>
-      <p className="mt-6 text-xs text-zinc-400 uppercase tracking-wide">
+      <p className="mt-3 text-sm leading-6 text-zinc-400">{body}</p>
+      <p className="mt-6 text-xs tracking-wide text-zinc-400 uppercase">
         Example question
       </p>
       <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.045] p-4 text-zinc-200">
         {question}
       </p>
-      <p className="mt-6 text-xs text-zinc-400 uppercase tracking-wide">
+      <p className="mt-6 text-xs tracking-wide text-zinc-400 uppercase">
         Example answer
       </p>
       <div className="mt-3 rounded-xl border border-blue-300/15 bg-blue-400/10 p-4 text-zinc-200">
@@ -362,31 +362,31 @@ const SourceTag: React.FC<SourceTagProps> = ({ label }) => (
 
 const INCLUDED: readonly { id: string; title: string; body: string }[] = [
   {
+    body: "Tuned to your content: chunking, embeddings, ranking.",
     id: "retrieval",
     title: "Custom retrieval pipeline",
-    body: "Tuned to your content: chunking, embeddings, ranking.",
   },
   {
+    body: "Every claim links back to the article, doc or row it came from.",
     id: "citations",
     title: "Source citations on every answer",
-    body: "Every claim links back to the article, doc or row it came from.",
   },
   {
+    body: "Drop in a single script tag, or query via API.",
     id: "widget",
     title: "Embeddable widget",
-    body: "Drop in a single script tag, or query via API.",
   },
   {
+    body: "I watch real questions and improve the retrieval over time.",
     id: "monitoring",
     title: "Monitoring + iteration",
-    body: "I watch real questions and improve the retrieval over time.",
   },
 ] as const;
 
 const Included: React.FC = () => (
   <section className="mx-auto max-w-7xl px-6 py-16 md:py-24 lg:px-8">
     <div className="mx-auto max-w-2xl text-center">
-      <h2 className="font-bold font-display text-3xl text-zinc-100 tracking-tight sm:text-4xl">
+      <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
         What's included
       </h2>
     </div>
@@ -396,7 +396,7 @@ const Included: React.FC = () => (
           className="rounded-xl border border-white/10 bg-white/[0.035] p-5 shadow-sm backdrop-blur"
           key={item.id}
         >
-          <h3 className="font-display font-medium text-lg text-zinc-100">
+          <h3 className="font-display text-lg font-medium text-zinc-100">
             {item.title}
           </h3>
           <p className="mt-2 text-sm text-zinc-400">{item.body}</p>
@@ -409,14 +409,14 @@ const Included: React.FC = () => (
 const Estimate: React.FC = () => (
   <section className="mx-auto max-w-4xl px-6 py-16 md:py-24 lg:px-8">
     <div className="mx-auto max-w-2xl text-center">
-      <h2 className="font-bold font-display text-3xl text-zinc-100 tracking-tight sm:text-4xl">
+      <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
         Pricing
       </h2>
     </div>
     <div className="mt-10 grid gap-6 md:grid-cols-2">
       <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 shadow-sm backdrop-blur">
-        <p className="text-xs text-zinc-400 uppercase tracking-wide">Setup</p>
-        <p className="mt-2 font-bold font-display text-4xl text-zinc-100 md:text-5xl">
+        <p className="text-xs tracking-wide text-zinc-400 uppercase">Setup</p>
+        <p className="font-display mt-2 text-4xl font-bold text-zinc-100 md:text-5xl">
           $5,000–10,000
         </p>
         <p className="mt-3 text-sm text-zinc-400">
@@ -425,10 +425,10 @@ const Estimate: React.FC = () => (
         </p>
       </div>
       <div className="rounded-2xl border border-blue-300/30 bg-[linear-gradient(145deg,rgba(37,99,235,0.18),rgba(39,39,42,0.82))] p-8 shadow-sm backdrop-blur">
-        <p className="text-blue-100/80 text-xs uppercase tracking-wide">
+        <p className="text-xs tracking-wide text-blue-100/80 uppercase">
           Running costs
         </p>
-        <p className="mt-2 font-bold font-display text-4xl text-white md:text-5xl">
+        <p className="font-display mt-2 text-4xl font-bold text-white md:text-5xl">
           $150–600/mo
         </p>
         <p className="mt-3 text-sm text-zinc-300">
@@ -446,7 +446,7 @@ const Contact: React.FC = () => (
     id="contact"
   >
     <div className="mx-auto max-w-2xl text-center">
-      <h2 className="font-bold font-display text-3xl text-zinc-100 tracking-tight sm:text-4xl">
+      <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
         Tell me about your project
       </h2>
       <p className="mt-4 text-zinc-400">

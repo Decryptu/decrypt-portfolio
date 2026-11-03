@@ -1,6 +1,6 @@
-import type { NextConfig } from "next";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { NextConfig } from "next";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -15,21 +15,21 @@ const createConfig = async (): Promise<NextConfig> => {
   if (!process.env.VELITE_STARTED && (isDev || isBuild)) {
     process.env.VELITE_STARTED = "1";
     const { build } = await import("velite");
-    await build({ watch: isDev, clean: !isDev });
+    await build({ clean: !isDev, watch: isDev });
   }
 
   return {
-    pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"],
-    redirects: async () => [
-      {
-        source: "/projects/gen2recomp",
-        destination: "/projects/pokerecomp",
-        permanent: true,
-      },
-    ],
     experimental: {
       mdxRs: true,
     },
+    pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"],
+    redirects: async () => [
+      {
+        destination: "/projects/pokerecomp",
+        permanent: true,
+        source: "/projects/gen2recomp",
+      },
+    ],
     turbopack: {
       root: __dirname,
     },

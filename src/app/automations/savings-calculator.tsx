@@ -10,9 +10,9 @@ const initialState = (): Record<string, boolean> =>
 
 const formatUsd = (n: number): string =>
   new Intl.NumberFormat("en-US", {
-    style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
+    style: "currency",
   }).format(Math.round(n));
 
 const ANIMATION_MS = 600;
@@ -79,7 +79,7 @@ export const SavingsCalculator: React.FC = () => {
       id="calculator"
     >
       <div className="mx-auto max-w-2xl text-center">
-        <h2 className="font-bold font-display text-3xl text-zinc-100 tracking-tight sm:text-4xl">
+        <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
           What are you paying for?
         </h2>
         <p className="mt-4 text-zinc-400">
@@ -111,7 +111,7 @@ export const SavingsCalculator: React.FC = () => {
                   src={`/automations/subscriptions/${sub.id}.webp`}
                 />
               </div>
-              <span className="flex-1 truncate font-medium text-sm text-zinc-100">
+              <span className="flex-1 truncate text-sm font-medium text-zinc-100">
                 {sub.name}
               </span>
               <span
@@ -128,18 +128,18 @@ export const SavingsCalculator: React.FC = () => {
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 shadow-sm backdrop-blur md:p-8">
-          <p className="text-sm text-zinc-400 uppercase tracking-wide">
+          <p className="text-sm tracking-wide text-zinc-400 uppercase">
             Current annual cost
           </p>
-          <p className="mt-2 font-bold font-display text-4xl text-zinc-200 md:text-5xl">
+          <p className="font-display mt-2 text-4xl font-bold text-zinc-200 md:text-5xl">
             {formatUsd(animatedCurrent)}
           </p>
         </div>
         <div className="rounded-2xl border border-lime-300/30 bg-[linear-gradient(145deg,rgba(126,164,91,0.18),rgba(39,39,42,0.82))] p-6 shadow-sm backdrop-blur md:p-8">
-          <p className="text-lime-100/80 text-sm uppercase tracking-wide">
+          <p className="text-sm tracking-wide text-lime-100/80 uppercase">
             With Decrypt automations
           </p>
-          <p className="mt-2 font-bold font-display text-4xl text-white md:text-5xl">
+          <p className="font-display mt-2 text-4xl font-bold text-white md:text-5xl">
             {formatUsd(animatedAutomated)}
           </p>
         </div>
@@ -153,10 +153,10 @@ export const SavingsCalculator: React.FC = () => {
           key={currentTotal}
           transition={{ duration: 0.4 }}
         >
-          <p className="text-sm text-zinc-400 uppercase tracking-wide">
+          <p className="text-sm tracking-wide text-zinc-400 uppercase">
             You'd save
           </p>
-          <p className="mt-3 font-bold font-display text-5xl tracking-tight sm:text-6xl md:text-7xl">
+          <p className="font-display mt-3 text-5xl font-bold tracking-tight sm:text-6xl md:text-7xl">
             <span className="bg-gradient-to-r from-zinc-100 to-zinc-400 bg-clip-text text-transparent">
               {formatUsd(animatedSavings)}
             </span>
@@ -167,7 +167,7 @@ export const SavingsCalculator: React.FC = () => {
 
       <div className="mt-10 flex justify-center">
         <button
-          className="rounded-lg border border-zinc-300 bg-zinc-100 px-6 py-3 font-medium text-sm text-zinc-900 transition-colors hover:bg-white"
+          className="rounded-lg border border-zinc-300 bg-zinc-100 px-6 py-3 text-sm font-medium text-zinc-900 transition-colors hover:bg-white"
           onClick={scrollToTree}
           type="button"
         >
