@@ -88,12 +88,19 @@ export default function Home() {
           >
             PokéRestore
           </Link>
-          {" and "}
+          ,{" "}
           <Link
             className={linkClassName}
             href="https://decrypt.im/projects/pokerecomp"
           >
             PokeRecomp
+          </Link>
+          {" and "}
+          <Link
+            className={linkClassName}
+            href="https://decrypt.im/projects/pokeldn"
+          >
+            PokeLDN
           </Link>
           .
         </h2>
