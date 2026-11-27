@@ -2,9 +2,10 @@
 
 import { motion, useMotionTemplate, useSpring } from "framer-motion";
 import { throttle } from "lodash";
-import React, { type PropsWithChildren, useCallback } from "react";
+import type { FC, MouseEvent, PropsWithChildren } from "react";
+import { memo, useCallback } from "react";
 
-export const Card: React.FC<PropsWithChildren> = React.memo(({ children }) => {
+export const Card: FC<PropsWithChildren> = memo(({ children }) => {
   const mouseX = useSpring(0, {
     damping: 100,
     stiffness: 500,
@@ -16,7 +17,7 @@ export const Card: React.FC<PropsWithChildren> = React.memo(({ children }) => {
 
   // Create a throttled onMouseMove handler
   const onMouseMove = useCallback(
-    throttle((event: React.MouseEvent<HTMLDivElement>) => {
+    throttle((event: MouseEvent<HTMLDivElement>) => {
       const { currentTarget, clientX, clientY } = event;
       // Check if currentTarget is still part of the DOM
       if (currentTarget && document.body.contains(currentTarget)) {

@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  type ComponentType,
-  createElement,
-  type FC,
-  type HTMLAttributes,
-  type ImgHTMLAttributes,
-  type JSX,
-  type ReactNode,
+import type {
+  ComponentType,
+  FC,
+  HTMLAttributes,
+  ImgHTMLAttributes,
+  JSX,
+  ReactNode,
 } from "react";
+import { createElement } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import ClickableImage from "./clickable-image";
 import CodeBlock from "./code-block";

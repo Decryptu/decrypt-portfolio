@@ -1,5 +1,6 @@
 import clsx from "clsx";
-import { type SVGProps, useId } from "react";
+import type { SVGProps } from "react";
+import { useId } from "react";
 
 interface DotPatternProps extends SVGProps<SVGSVGElement> {
   className?: string;

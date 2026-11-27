@@ -1,5 +1,6 @@
 import { Redis } from "@upstash/redis";
-import { type NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { experiments, projects } from "#site/content";
 import { shouldUseRedis } from "@/lib/redis-guard";
 

@@ -1,6 +1,7 @@
 import { Redis } from "@upstash/redis";
 import { ipAddress } from "@vercel/functions";
-import { type NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { shouldUseRedis } from "@/lib/redis-guard";
 
 type ViewType = "projects" | "experiments";

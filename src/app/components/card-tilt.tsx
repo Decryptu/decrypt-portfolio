@@ -1,6 +1,7 @@
 "use client";
 import type React from "react";
-import { type MouseEvent, useMemo, useState } from "react";
+import type { MouseEvent } from "react";
+import { useMemo, useState } from "react";
 
 function throttle<T extends (...args: never[]) => void>(
   func: T,

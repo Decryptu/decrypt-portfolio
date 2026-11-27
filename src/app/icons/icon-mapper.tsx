@@ -1,4 +1,5 @@
-import { icons, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { icons } from "lucide-react";
 import type React from "react";
 
 interface IconMapperProps {

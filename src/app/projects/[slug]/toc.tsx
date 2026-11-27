@@ -1,7 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import { type MouseEvent, useEffect, useState } from "react";
+import type { MouseEvent } from "react";
+import { useEffect, useState } from "react";
 
 interface Heading {
   id: string;
