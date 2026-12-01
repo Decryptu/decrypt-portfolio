@@ -1,7 +1,7 @@
 "use client";
 
-import { CircleCheck, Clipboard } from "lucide-react";
 import React, { useState } from "react";
+import { PixelIcon } from "../icons/pixel-icon";
 
 interface CodeBlockProps {
   children: React.ReactNode;
@@ -43,9 +43,6 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ children, className }) => {
     }
   };
 
-  // Select the icon based on the copied state
-  const Icon = copied ? CircleCheck : Clipboard;
-
   return (
     <div className="group relative">
       <button
@@ -55,7 +52,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ children, className }) => {
         title="Copy to Clipboard"
         type="button"
       >
-        <Icon className="h-5 w-5" />
+        <PixelIcon name={copied ? "check" : "copy"} size={18} />
       </button>
 
       <pre

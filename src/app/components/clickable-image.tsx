@@ -1,10 +1,11 @@
 "use client";
 
-import { X } from "lucide-react";
 import Image from "next/image";
 import type React from "react";
 import { useEffect, useState } from "react";
 import ReactDOM from "react-dom";
+import { PixelIcon } from "../icons/pixel-icon";
+import { DitherImage } from "./dither/dither-image";
 
 interface ClickableImageProps {
   alt?: string;
@@ -50,11 +51,11 @@ const ClickableImage: React.FC<ClickableImageProps> = ({
       />
       <button
         aria-label="Close"
-        className="absolute top-4 right-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-zinc-900/60 text-zinc-400 ring-1 ring-zinc-700/60 backdrop-blur transition-colors hover:bg-zinc-800 hover:text-white"
+        className="absolute top-4 right-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-md bg-zinc-900/60 text-zinc-400 ring-1 ring-zinc-700/60 backdrop-blur transition-colors hover:bg-zinc-800 hover:text-white"
         onClick={() => setShow(false)}
         type="button"
       >
-        <X className="h-4 w-4" strokeWidth={1.75} />
+        <PixelIcon name="close" size={16} />
       </button>
       <Image
         alt={alt}
@@ -80,13 +81,15 @@ const ClickableImage: React.FC<ClickableImageProps> = ({
         onClick={() => setShow(true)}
         type="button"
       >
-        <Image
+        <DitherImage
+          adaptive
           alt={alt}
-          className="!m-0 block h-auto w-full"
+          fit="fill"
           height={900}
+          imgClassName="!m-0"
           sizes="(min-width: 768px) 896px, 100vw"
           src={src}
-          unoptimized
+          stepMs={38}
           width={1200}
         />
       </button>

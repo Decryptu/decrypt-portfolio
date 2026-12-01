@@ -40,13 +40,15 @@ export default async function PostPage({ params }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-screen">
       {/* The counter is updated client-side so it cannot invalidate this static page. */}
       <Header experiment={experiment} views={0} />
 
-      <article className="prose prose-zinc dark:prose-invert prose-quoteless mx-auto max-w-4xl px-4 py-12">
-        <ExperimentMdx code={experiment.body} />
-      </article>
+      <div className="bg-zinc-50 dark:bg-zinc-950">
+        <article className="prose prose-zinc dark:prose-invert prose-quoteless mx-auto max-w-4xl px-4 py-12">
+          <ExperimentMdx code={experiment.body} />
+        </article>
+      </div>
     </div>
   );
 }

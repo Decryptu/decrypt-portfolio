@@ -8,6 +8,16 @@ const computedFields = <T extends { slug: string }>(data: T) => ({
   slugAsParams: data.slug.split("/").slice(1).join("/"),
 });
 
+// First image referenced in the MDX body, used as the card cover.
+const coverPattern = /!\[[^\]]*\]\((\/[^)\s]+\.(?:webp|png|jpe?g|gif))/u;
+const projectFields = <T extends { slug: string; raw: string }>({
+  raw,
+  ...data
+}: T) => ({
+  ...computedFields(data),
+  cover: raw.match(coverPattern)?.[1],
+});
+
 const projects = defineCollection({
   name: "Project",
   pattern: "projects/**/*.mdx",
@@ -18,6 +28,7 @@ const projects = defineCollection({
       description: s.string(),
       icon: s.string().optional(),
       published: s.boolean().default(false),
+      raw: s.raw(),
       repository: s.string().optional(),
       slug: s.path(),
       stack: s.array(s.string()).optional(),
@@ -25,7 +36,7 @@ const projects = defineCollection({
       title: s.string(),
       url: s.string().optional(),
     })
-    .transform(computedFields),
+    .transform(projectFields),
 });
 
 const experiments = defineCollection({

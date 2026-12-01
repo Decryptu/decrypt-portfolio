@@ -1,8 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ArrowLeft, Check, Loader2 } from "@/app/icons/pixel-shims";
 import type { ContactInput } from "@/lib/contact-actions";
 import { submitContact } from "@/lib/contact-actions";
 import { getContactCaptcha } from "@/lib/spam-actions";

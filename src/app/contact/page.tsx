@@ -1,33 +1,9 @@
 // app/contact/page.tsx
 "use client";
-import { Mail } from "lucide-react";
 import Link from "next/link";
 import type { ReactElement } from "react";
-import { siGithub, siX } from "simple-icons";
 import { Card } from "../components/card";
-
-// Simple icon component that renders simple-icons properly
-interface SimpleIconProps {
-  readonly iconData: {
-    readonly title: string;
-    readonly path: string;
-  };
-  readonly size?: number;
-}
-
-const SimpleIcon = ({ iconData, size = 20 }: SimpleIconProps): ReactElement => (
-  <svg
-    aria-label={iconData.title}
-    fill="currentColor"
-    height={size}
-    role="img"
-    viewBox="0 0 24 24"
-    width={size}
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path d={iconData.path} />
-  </svg>
-);
+import { PixelIcon } from "../icons/pixel-icon";
 
 // Define a proper interface for the social links with strict typing
 interface SocialLinkProps {
@@ -41,31 +17,31 @@ const socials: readonly SocialLinkProps[] = [
   {
     handle: "@DecryptTV",
     href: "https://x.com/decrypttv",
-    icon: <SimpleIcon iconData={siX} size={20} />,
+    icon: <PixelIcon name="x" size={22} />,
     label: "X (Twitter)",
   },
   {
     handle: "louis.vicomte@proton.me",
     href: "mailto:louis.vicomte@protonmail.com",
-    icon: <Mail size={20} />,
+    icon: <PixelIcon name="mail" size={22} />,
     label: "Email",
   },
   {
     handle: "Decryptu",
     href: "https://github.com/Decryptu",
-    icon: <SimpleIcon iconData={siGithub} size={20} />,
+    icon: <PixelIcon name="github" size={22} />,
     label: "GitHub",
   },
 ] as const;
 
 const containerClasses =
-  "p-4 flex flex-col items-center gap-4 duration-700 group md:gap-8 md:py-24 lg:pb-48 md:p-16" as const;
+  "px-4 py-10 flex flex-col items-center gap-4 duration-700 group md:gap-8 md:py-24 lg:pb-48 lg:px-6" as const;
 const iconContainerClasses =
-  "relative z-10 flex items-center justify-center w-12 h-12 text-sm duration-1000 border rounded-full text-zinc-200 group-hover:text-white group-hover:bg-zinc-900 border-zinc-500 bg-zinc-900 group-hover:border-zinc-200 drop-shadow-orange" as const;
+  "relative z-10 flex items-center justify-center w-14 h-14 duration-300 border rounded-md text-zinc-300 group-hover:text-white bg-zinc-950 border-zinc-700 group-hover:border-zinc-300 group-hover:bg-dither-50" as const;
 const handleClasses =
-  "text-xl font-medium duration-150 lg:text-3xl text-zinc-200 group-hover:text-white font-display" as const;
+  "text-xl whitespace-nowrap duration-150 xl:text-2xl text-zinc-200 group-hover:text-white font-display text-center" as const;
 const labelClasses =
-  "mt-4 text-sm text-center duration-1000 text-zinc-400 group-hover:text-zinc-200" as const;
+  "mt-3 font-mono text-[11px] text-center duration-300 text-zinc-500 group-hover:text-zinc-300" as const;
 
 const SocialLink = ({
   icon,
@@ -78,7 +54,7 @@ const SocialLink = ({
       <div className={containerClasses}>
         <span
           aria-hidden="true"
-          className="absolute h-2/3 w-px bg-gradient-to-b from-zinc-500 via-zinc-500/50 to-transparent"
+          className="bg-dither-50 absolute h-2/3 w-0.5 [mask-image:linear-gradient(black,transparent)]"
         />
         <span className={iconContainerClasses}>{icon}</span>
         <div className="z-10 flex flex-col items-center">
@@ -92,9 +68,9 @@ const SocialLink = ({
 
 export default function ContactPage(): ReactElement {
   return (
-    <div className="bg-gradient-to-tl from-zinc-900/0 via-zinc-900 to-zinc-900/0">
-      <div className="container mx-auto flex min-h-screen items-center justify-center px-4">
-        <div className="mx-auto mt-16 grid w-full grid-cols-1 gap-8 sm:mt-0 sm:grid-cols-3 lg:gap-16">
+    <div className="relative">
+      <div className="relative container mx-auto flex min-h-screen items-center justify-center px-4 pb-24">
+        <div className="mx-auto mt-16 grid w-full max-w-6xl grid-cols-1 gap-4 sm:mt-0 lg:grid-cols-3 lg:gap-6">
           {socials.map((social) => (
             <SocialLink key={social.handle} {...social} />
           ))}

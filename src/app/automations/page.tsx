@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function AutomationsPage() {
   return (
-    <div className="bg-gradient-to-tl from-zinc-900/0 via-zinc-900/30 to-zinc-900/0 pb-32">
+    <div className="bg-black bg-gradient-to-tl from-zinc-900/0 via-zinc-900/30 to-zinc-900/0 pb-32">
       <Hero />
       <SavingsCalculator />
       <CaseStudy />

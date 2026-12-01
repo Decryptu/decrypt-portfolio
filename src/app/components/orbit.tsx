@@ -1,6 +1,6 @@
 "use client";
-import { Eclipse, Globe, Moon, Satellite } from "lucide-react";
 import OrbitingCircles from "@/app/components/orbiting-circles";
+import { Eclipse, Globe, Moon, Satellite } from "@/app/icons/pixel-shims";
 
 export function OrbitingCirclesDemo() {
   return (

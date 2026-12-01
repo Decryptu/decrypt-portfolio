@@ -1,9 +1,9 @@
-import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 import type { experiments } from "#site/content";
 import { ViewCount } from "../components/view-count";
 import IconMapper from "../icons/icon-mapper";
+import { PixelIcon } from "../icons/pixel-icon";
 
 interface Props {
   experiment: (typeof experiments)[number];
@@ -28,7 +28,7 @@ export const Article: React.FC<Props> = ({ experiment }) => {
     >
       <article className="flex h-full flex-col p-4 md:p-8">
         <div className="flex items-center justify-between gap-2">
-          <span className="drop-shadow-orange text-xs text-zinc-200 duration-1000 group-hover:border-zinc-200 group-hover:text-white">
+          <span className="font-mono text-[11px] text-zinc-400 duration-1000 group-hover:border-zinc-200 group-hover:text-white">
             {experimentDate ? (
               <time dateTime={experimentDate.toISOString()}>
                 {dateFormatter.format(experimentDate)}
@@ -37,8 +37,8 @@ export const Article: React.FC<Props> = ({ experiment }) => {
               <span>SOON</span>
             )}
           </span>
-          <span className="flex items-center gap-1 text-xs text-zinc-500">
-            <Eye className="h-4 w-4" />
+          <span className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-500">
+            <PixelIcon name="eye" size={14} />
             <ViewCount slug={experiment.slugAsParams} type="experiments" />
           </span>
         </div>
@@ -59,7 +59,7 @@ export const Article: React.FC<Props> = ({ experiment }) => {
         <div className="mt-4 flex flex-wrap gap-2">
           {experiment.tags?.map((tag) => (
             <span
-              className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-200"
+              className="rounded-sm border border-zinc-800 bg-zinc-900/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400"
               key={tag}
             >
               {tag}

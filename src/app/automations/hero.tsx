@@ -9,7 +9,7 @@ import {
   Newspaper,
   Presentation,
   Sparkles,
-} from "lucide-react";
+} from "@/app/icons/pixel-shims";
 
 const FLOW_ROWS = [
   {

@@ -1,10 +1,8 @@
 "use client";
-import { ArrowLeft, Eye } from "lucide-react";
 import Link from "next/link";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { siGithub, siX } from "simple-icons";
-import { Meteors } from "../../components/meteors";
+import { PixelIcon } from "../../icons/pixel-icon";
 
 interface Props {
   experiment: {
@@ -16,35 +14,6 @@ interface Props {
   };
   views: number;
 }
-
-// Simple icon component that renders simple-icons properly
-interface SimpleIconProps {
-  readonly className?: string;
-  readonly iconData: {
-    readonly title: string;
-    readonly path: string;
-  };
-  readonly size?: number;
-}
-
-const SimpleIcon = ({
-  iconData,
-  size = 24,
-  className,
-}: SimpleIconProps): React.ReactElement => (
-  <svg
-    aria-label={iconData.title}
-    className={className}
-    fill="currentColor"
-    height={size}
-    role="img"
-    viewBox="0 0 24 24"
-    width={size}
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path d={iconData.path} />
-  </svg>
-);
 
 export const Header: React.FC<Props> = ({ experiment, views }) => {
   const ref = useRef<HTMLElement>(null);
@@ -122,11 +91,7 @@ export const Header: React.FC<Props> = ({ experiment, views }) => {
   }`;
 
   return (
-    <header
-      className="relative isolate z-20 overflow-hidden bg-gradient-to-tl from-black via-zinc-900 to-black"
-      ref={ref}
-    >
-      <Meteors number={5} />
+    <header className="relative isolate z-20 overflow-hidden" ref={ref}>
       <div
         className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur duration-200 lg:bg-transparent lg:backdrop-blur-none ${
           isIntersecting
@@ -140,25 +105,21 @@ export const Header: React.FC<Props> = ({ experiment, views }) => {
               className={`flex items-center gap-1 duration-200 hover:font-medium ${linkClasses}`}
               title="View counter for this page"
             >
-              <Eye className="h-5 w-5" />{" "}
+              <PixelIcon name="eye" size={20} />{" "}
               {Intl.NumberFormat("fr-FR", {
                 notation: "compact",
               }).format(currentViews)}
             </span>
             <Link href="https://twitter.com/decrypttv" target="_blank">
-              <SimpleIcon className={iconClasses} iconData={siX} size={24} />
+              <PixelIcon className={iconClasses} name="x" size={22} />
             </Link>
             <Link href="https://github.com/Decryptu" target="_blank">
-              <SimpleIcon
-                className={iconClasses}
-                iconData={siGithub}
-                size={24}
-              />
+              <PixelIcon className={iconClasses} name="github" size={22} />
             </Link>
           </div>
 
           <Link className={linkClasses} href="/experiments">
-            <ArrowLeft className="h-6 w-6" />
+            <PixelIcon name="arrow-left" size={22} />
           </Link>
         </div>
       </div>

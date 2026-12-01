@@ -1,7 +1,7 @@
 "use client";
 
-import { Check, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Check, Loader2 } from "@/app/icons/pixel-shims";
 import { submitContact } from "@/lib/contact-actions";
 import { getContactCaptcha } from "@/lib/spam-actions";
 

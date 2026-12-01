@@ -1,3 +1,4 @@
+import { Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 
 export const geistSans = localFont({
@@ -56,4 +57,9 @@ export const calSans = localFont({
   style: "normal",
   variable: "--font-calsans",
   weight: "600",
+});
+
+export const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
 });

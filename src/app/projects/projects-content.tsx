@@ -1,25 +1,30 @@
 "use client";
 
-import { Eye } from "lucide-react";
-import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import type { projects as projectsType } from "#site/content";
-import { sortTags } from "@/lib/tags";
-import { Card } from "../components/card";
-import { ViewCount } from "../components/view-count";
-import IconMapper from "../icons/icon-mapper";
-import { Article } from "./article";
+import { DitherRule } from "../components/dither/dither-rule";
+import type { WorkCardProject } from "../components/work-card";
+import { WorkCard } from "../components/work-card";
 import { TagFilter } from "./tag-filter";
-
-type Project = (typeof projectsType)[number];
 
 interface Props {
   allTags: string[];
-  featured: Project;
-  sorted: Project[];
-  top2: Project;
-  top3: Project;
+  featured: WorkCardProject;
+  sorted: WorkCardProject[];
+  top2: WorkCardProject;
+  top3: WorkCardProject;
 }
+
+const Divider = ({ label, count }: { count: number; label: string }) => (
+  <div className="flex w-full items-center gap-4">
+    <span className="flex shrink-0 items-baseline gap-2 font-mono text-[11px] text-zinc-500">
+      {label}
+      <span className="text-zinc-700 tabular-nums">
+        {String(count).padStart(2, "0")}
+      </span>
+    </span>
+    <DitherRule className="flex-1" from="start" />
+  </div>
+);
 
 export const ProjectsContent: React.FC<Props> = ({
   featured,
@@ -31,12 +36,8 @@ export const ProjectsContent: React.FC<Props> = ({
   const [activeTag, setActiveTag] = useState<string | null>(null);
 
   const isVisible = useCallback(
-    (project: Project) => {
-      if (activeTag === null) {
-        return true;
-      }
-      return project.tags?.includes(activeTag) ?? false;
-    },
+    (project: WorkCardProject) =>
+      activeTag === null || (project.tags?.includes(activeTag) ?? false),
     [activeTag]
   );
 
@@ -44,25 +45,23 @@ export const ProjectsContent: React.FC<Props> = ({
     () => sorted.filter(isVisible),
     [sorted, isVisible]
   );
-
-  const showFeatured = isVisible(featured);
-  const showTop2 = isVisible(top2);
-  const showTop3 = isVisible(top3);
-  const hasHighlighted = showFeatured || showTop2 || showTop3;
+  const highlighted = [featured, top2, top3].filter(isVisible);
+  const [lead, ...side] = highlighted;
+  const leadIsFeatured = lead === featured;
 
   return (
     <>
       <div className="mx-auto max-w-2xl lg:mx-0">
-        <h2 className="text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+        <h1 className="font-display text-4xl tracking-tight text-zinc-100 sm:text-5xl">
           Projects
-        </h2>
-        <p className="mt-4 text-zinc-400">
+        </h1>
+        <p className="mt-4 leading-7 text-zinc-400">
           Products I scoped, built and keep running, for clients and for myself.
           Most of the work is behind the screenshots: APIs, auth, servers, data
           pipelines and monitoring. Further down is the brand and interface
           design work I started with.
         </p>
-        <div className="mt-4">
+        <div className="mt-6">
           <TagFilter
             activeTag={activeTag}
             onTagChange={setActiveTag}
@@ -71,141 +70,58 @@ export const ProjectsContent: React.FC<Props> = ({
         </div>
       </div>
 
-      <div className="flex w-full items-center gap-4">
-        <div className="h-px flex-1 bg-zinc-800" />
-        <span className="shrink-0 text-xs font-medium text-zinc-500">
-          Featured
-        </span>
-        <div className="h-px flex-1 bg-zinc-800" />
-      </div>
-
-      {hasHighlighted ? (
-        <div className="mx-auto grid grid-cols-1 gap-8 lg:grid-cols-2">
-          {showFeatured ? <FeaturedCard project={featured} /> : null}
-          {showTop2 || showTop3 ? (
-            <div className="mx-auto flex w-full flex-col gap-8 border-t border-gray-900/10 lg:mx-0 lg:border-t-0">
-              {showTop2 && (
-                <Card>
-                  <Article project={top2} />
-                </Card>
-              )}
-              {showTop3 && (
-                <Card>
-                  <Article project={top3} />
-                </Card>
-              )}
-            </div>
-          ) : null}
-        </div>
+      {lead ? (
+        <>
+          <Divider count={highlighted.length} label="Featured" />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+            <WorkCard
+              className={side.length ? "lg:col-span-3" : "lg:col-span-5"}
+              project={lead}
+              showTags
+              variant={leadIsFeatured ? "feature" : "default"}
+            />
+            {side.length ? (
+              <div className="grid grid-cols-1 gap-4 lg:col-span-2">
+                {side.map((project) => (
+                  <WorkCard
+                    key={project.slugAsParams}
+                    project={project}
+                    showTags
+                    variant="compact"
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </>
       ) : null}
 
-      {hasHighlighted && filteredSorted.length > 0 && (
-        <div className="hidden w-full items-center gap-4 md:flex">
-          <div className="h-px flex-1 bg-zinc-800" />
-          <span className="shrink-0 text-xs font-medium text-zinc-500">
-            Archive
-          </span>
-          <div className="h-px flex-1 bg-zinc-800" />
-        </div>
-      )}
-
       {filteredSorted.length > 0 && (
-        <div className="mx-auto grid grid-cols-1 gap-4 md:grid-cols-3 lg:mx-0">
-          <div className="grid grid-cols-1 gap-4">
-            {filteredSorted
-              .filter((_, i) => i % 3 === 0)
-              .map((project) => (
-                <Card key={project.slug}>
-                  <Article project={project} />
-                </Card>
-              ))}
+        <>
+          <Divider count={filteredSorted.length} label="Archive" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {[0, 1, 2].map((column) => (
+              <div className="flex flex-col gap-4" key={column}>
+                {filteredSorted
+                  .filter((_, i) => i % 3 === column)
+                  .map((project) => (
+                    <WorkCard
+                      key={project.slugAsParams}
+                      project={project}
+                      showTags
+                    />
+                  ))}
+              </div>
+            ))}
           </div>
-          <div className="grid grid-cols-1 gap-4">
-            {filteredSorted
-              .filter((_, i) => i % 3 === 1)
-              .map((project) => (
-                <Card key={project.slug}>
-                  <Article project={project} />
-                </Card>
-              ))}
-          </div>
-          <div className="grid grid-cols-1 gap-4">
-            {filteredSorted
-              .filter((_, i) => i % 3 === 2)
-              .map((project) => (
-                <Card key={project.slug}>
-                  <Article project={project} />
-                </Card>
-              ))}
-          </div>
-        </div>
+        </>
       )}
 
-      {!hasHighlighted && filteredSorted.length === 0 && (
-        <p className="py-12 text-center text-zinc-500">
+      {!lead && filteredSorted.length === 0 && (
+        <p className="py-12 text-center font-mono text-xs text-zinc-500">
           No projects found with this tag.
         </p>
       )}
     </>
   );
 };
-
-const FeaturedCard: React.FC<{ project: Project }> = ({
-  project: featured,
-}) => (
-  <Card>
-    <Link className="block h-full" href={`/projects/${featured.slugAsParams}`}>
-      <article className="relative flex h-full w-full flex-col p-4 md:p-8">
-        <div className="flex items-center justify-between gap-2">
-          <div className="text-xs text-zinc-100">
-            {featured.date ? (
-              <time dateTime={new Date(featured.date).toISOString()}>
-                {Intl.DateTimeFormat(undefined, {
-                  dateStyle: "medium",
-                }).format(new Date(featured.date))}
-              </time>
-            ) : (
-              <span>SOON</span>
-            )}
-          </div>
-          <span className="flex items-center gap-1 text-xs text-zinc-500">
-            <Eye className="h-4 w-4" />
-            <ViewCount slug={featured.slugAsParams} type="projects" />
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          {featured.icon ? (
-            <IconMapper
-              className="mt-5 h-4 w-4 text-zinc-200 sm:h-6 sm:w-6"
-              name={featured.icon}
-            />
-          ) : null}
-          <h2
-            className="font-display mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-4xl"
-            id="featured-post"
-          >
-            {featured.title}
-          </h2>
-        </div>
-        <p className="mt-4 leading-8 text-zinc-400 duration-150 group-hover:text-zinc-300">
-          {featured.description}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {sortTags(featured.tags ?? []).map((tag) => (
-            <span
-              className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-200"
-              key={tag}
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-        <div className="mt-auto pt-4">
-          <p className="hidden text-zinc-200 hover:text-zinc-50 lg:block">
-            Read more <span aria-hidden="true">&rarr;</span>
-          </p>
-        </div>
-      </article>
-    </Link>
-  </Card>
-);

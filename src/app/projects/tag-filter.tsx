@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import clsx from "clsx";
 
 interface Props {
   activeTag: string | null;
@@ -8,45 +8,29 @@ interface Props {
   tags: string[];
 }
 
+const chip =
+  "cursor-pointer rounded-sm border px-2 py-1 font-mono text-[11px] transition-colors duration-150";
+const idle =
+  "border-zinc-800 bg-zinc-950/80 text-zinc-500 hover:border-zinc-600 hover:text-zinc-200";
+// Active chips get the 50% Bayer fill instead of a flat colour.
+const active = "bg-dither-50 border-zinc-400 text-zinc-50";
+
 export const TagFilter: React.FC<Props> = ({
   tags,
   activeTag,
   onTagChange,
-}) => {
-  const handleClick = useCallback(
-    (tag: string | null) => () => {
-      onTagChange(tag);
-    },
-    [onTagChange]
-  );
-
-  return (
-    <div className="flex flex-wrap gap-2">
+}) => (
+  <div className="flex flex-wrap gap-1.5">
+    {[null, ...tags].map((tag) => (
       <button
-        className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-200 ${
-          activeTag === null
-            ? "border-zinc-100 bg-zinc-100 text-zinc-900"
-            : "border-zinc-700 bg-zinc-800/50 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200"
-        }`}
-        onClick={handleClick(null)}
+        aria-pressed={activeTag === tag}
+        className={clsx(chip, activeTag === tag ? active : idle)}
+        key={tag ?? "all"}
+        onClick={() => onTagChange(tag)}
         type="button"
       >
-        All
+        {tag ?? "All"}
       </button>
-      {tags.map((tag) => (
-        <button
-          className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-200 ${
-            activeTag === tag
-              ? "border-zinc-100 bg-zinc-100 text-zinc-900"
-              : "border-zinc-700 bg-zinc-800/50 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200"
-          }`}
-          key={tag}
-          onClick={handleClick(tag)}
-          type="button"
-        >
-          {tag}
-        </button>
-      ))}
-    </div>
-  );
-};
+    ))}
+  </div>
+);

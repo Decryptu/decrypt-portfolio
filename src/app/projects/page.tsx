@@ -2,7 +2,27 @@ import type { Metadata } from "next";
 import { projects } from "#site/content";
 import { pageMetadata } from "@/lib/seo";
 import { sortTags } from "@/lib/tags";
+import type { WorkCardProject } from "../components/work-card";
 import { ProjectsContent } from "./projects-content";
+
+// Only what the cards render: keeps the MDX bodies out of the client bundle.
+const toCard = ({
+  cover,
+  date,
+  description,
+  icon,
+  slugAsParams,
+  tags,
+  title,
+}: (typeof projects)[number]): WorkCardProject => ({
+  cover,
+  date,
+  description,
+  icon,
+  slugAsParams,
+  tags,
+  title,
+});
 
 export const metadata: Metadata = pageMetadata({
   description:
@@ -42,14 +62,14 @@ export default async function ProjectsPage() {
   );
 
   return (
-    <div className="relative pb-16">
-      <div className="mx-auto max-w-7xl space-y-8 p-6 md:space-y-16 md:pt-12 lg:px-8 lg:pt-16">
+    <div className="relative pb-32">
+      <div className="relative mx-auto max-w-7xl space-y-10 p-6 md:space-y-14 md:pt-16 lg:px-8 lg:pt-24">
         <ProjectsContent
           allTags={allTags}
-          featured={featured}
-          sorted={sorted}
-          top2={top2}
-          top3={top3}
+          featured={toCard(featured)}
+          sorted={sorted.map(toCard)}
+          top2={toCard(top2)}
+          top3={toCard(top3)}
         />
       </div>
     </div>

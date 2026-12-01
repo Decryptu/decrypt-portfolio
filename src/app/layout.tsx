@@ -1,7 +1,8 @@
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
-import { calSans, geistSans } from "@/lib/fonts";
+import { calSans, geistMono, geistSans } from "@/lib/fonts";
 import { Analytics } from "./components/analytics";
+import { DitherField } from "./components/dither/dither-field";
 import NavigationBar from "./components/navigation-bar";
 import "./global.css";
 
@@ -57,16 +58,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html className={`${geistSans.variable} ${calSans.variable}`} lang="en">
+    <html
+      className={`${geistSans.variable} ${geistMono.variable} ${calSans.variable}`}
+      lang="en"
+    >
       <body
         className={`bg-black ${
           process.env.NODE_ENV === "development" ? "debug-screens" : undefined
         }`}
       >
+        <DitherField />
         <NavigationBar />
         <Analytics />
         <SpeedInsights />
-        {children}
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import {
   ArrowDown,
   CheckCircle2,
@@ -5,9 +7,7 @@ import {
   MessageSquare,
   Plug,
   Search,
-} from "lucide-react";
-import type { Metadata } from "next";
-import Image from "next/image";
+} from "@/app/icons/pixel-shims";
 import { ContactForm } from "./contact-form";
 
 export const metadata: Metadata = {

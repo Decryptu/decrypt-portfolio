@@ -1,21 +1,16 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  BriefcaseBusiness,
-  Contact,
-  Ellipsis,
-  Home,
-} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import type { PixelIconName } from "../icons/pixel-icon";
+import { PixelIcon } from "../icons/pixel-icon";
 
-const navItems = [
-  { Icon: Home, label: "Home", path: "/" },
-  { Icon: BriefcaseBusiness, label: "Projects", path: "/projects" },
-  { Icon: Contact, label: "Contact", path: "/contact" },
-] as const;
+const navItems: { icon: PixelIconName; label: string; path: string }[] = [
+  { icon: "home", label: "Home", path: "/" },
+  { icon: "briefcase", label: "Projects", path: "/projects" },
+  { icon: "contact", label: "Contact", path: "/contact" },
+];
 
 const externalLinks = [
   { href: "https://twitter.com/DecryptTV", label: "Twitter" },
@@ -31,11 +26,11 @@ const isActive = (pathname: string, path: string) =>
     : pathname === path || pathname.startsWith(`${path}/`);
 
 const itemClassName =
-  "group relative flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-zinc-700/75";
+  "group relative flex h-9 w-9 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-50";
 
 // Tooltip shown on hover for mouse users only (no sticky tooltips on touch).
 const Tooltip = ({ label }: { label: string }) => (
-  <span className="pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 rounded bg-zinc-800 px-2 py-1 text-xs whitespace-nowrap text-zinc-50 opacity-0 shadow-lg transition-opacity [@media(hover:hover)]:block [@media(hover:hover)]:group-hover:opacity-100">
+  <span className="pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 rounded-sm border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-[11px] whitespace-nowrap text-zinc-100 opacity-0 shadow-lg transition-opacity duration-150 [@media(hover:hover)]:block [@media(hover:hover)]:group-hover:opacity-100">
     {label}
   </span>
 );
@@ -86,27 +81,24 @@ const NavigationBar = () => {
       className="animate-fade-in fixed inset-x-0 bottom-4 flex items-center justify-center"
       style={{ zIndex: 1000 }}
     >
-      <div className="rounded-lg bg-gradient-to-br from-zinc-500 from-0% to-zinc-800 to-50% p-px shadow-lg">
-        <div className="flex items-center space-x-2 rounded-lg bg-zinc-800 p-1">
-          {navItems.map(({ path, Icon, label }) => {
+      <div className="rounded-lg border border-zinc-700/80 bg-zinc-950/90 p-1 shadow-[0_8px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
+        <div className="flex items-center gap-1">
+          {navItems.map(({ path, icon, label }) => {
             const active = isActive(pathname, path);
             return (
               <Link
                 aria-current={active ? "page" : undefined}
                 aria-label={label}
-                className={`${itemClassName} ${active ? "bg-zinc-700/75" : ""}`}
+                className={`${itemClassName} ${active ? "bg-dither-50 text-zinc-50 ring-1 ring-zinc-600" : ""}`}
                 href={path}
                 key={path}
               >
-                <Icon
-                  className={`h-6 w-6 ${active ? "stroke-zinc-200" : "stroke-zinc-50"}`}
-                  strokeWidth={1.25}
-                />
+                <PixelIcon name={icon} size={20} />
                 <Tooltip label={label} />
               </Link>
             );
           })}
-          <div className="h-6 w-px bg-zinc-400" />
+          <div className="bg-dither-50 mx-1 h-5 w-0.5" />
           <button
             aria-expanded={isMenuOpen}
             aria-haspopup="menu"
@@ -116,23 +108,19 @@ const NavigationBar = () => {
             ref={toggleRef}
             type="button"
           >
-            <Ellipsis className="h-6 w-6 stroke-zinc-50" strokeWidth={1.5} />
+            <PixelIcon name="more-horizontal" size={20} />
             {isMenuOpen ? null : <Tooltip label="More" />}
           </button>
         </div>
       </div>
 
       {isMenuOpen && (
-        <div className="absolute bottom-14 left-1/2 translate-x-6 shadow-lg">
-          <div className="rounded-lg bg-gradient-to-br from-zinc-600 from-0% to-zinc-800 to-35% p-px">
-            <div
-              className="rounded-lg bg-zinc-800 py-2 text-zinc-50"
-              ref={menuRef}
-              role="menu"
-            >
+        <div className="absolute bottom-16 left-1/2 translate-x-6">
+          <div className="rounded-lg border border-zinc-700/80 bg-zinc-950/95 shadow-[0_8px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
+            <div className="py-1 text-zinc-300" ref={menuRef} role="menu">
               {externalLinks.map(({ href, label }) => (
                 <a
-                  className="mx-2 flex items-center justify-center rounded-md px-2 py-2 transition-colors hover:bg-zinc-700/75"
+                  className="mx-1 flex items-center justify-between gap-6 rounded-md px-3 py-2 font-mono text-xs transition-colors hover:bg-zinc-800 hover:text-white"
                   href={href}
                   key={href}
                   rel="noopener noreferrer"
@@ -140,7 +128,7 @@ const NavigationBar = () => {
                   target="_blank"
                 >
                   {label}
-                  <ArrowUpRight className="ml-1 h-4 w-4" strokeWidth={1.25} />
+                  <PixelIcon name="arrow-up-right" size={14} />
                 </a>
               ))}
             </div>

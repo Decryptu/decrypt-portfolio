@@ -1,58 +1,58 @@
 "use client";
 
-import { motion, useMotionTemplate, useSpring } from "framer-motion";
-import { throttle } from "lodash";
-import type { FC, MouseEvent, PropsWithChildren } from "react";
-import { memo, useCallback } from "react";
+import clsx from "clsx";
+import type { FC, PointerEvent, PropsWithChildren } from "react";
+import { memo, useCallback, useRef } from "react";
+import { ditheredRadialMask } from "./dither/dither-mask";
 
-export const Card: FC<PropsWithChildren> = memo(({ children }) => {
-  const mouseX = useSpring(0, {
-    damping: 100,
-    stiffness: 500,
-  });
-  const mouseY = useSpring(0, {
-    damping: 100,
-    stiffness: 500,
-  });
+const RADIUS = 200;
 
-  // Create a throttled onMouseMove handler
-  const onMouseMove = useCallback(
-    throttle((event: MouseEvent<HTMLDivElement>) => {
-      const { currentTarget, clientX, clientY } = event;
-      // Check if currentTarget is still part of the DOM
-      if (currentTarget && document.body.contains(currentTarget)) {
-        const { left, top } = currentTarget.getBoundingClientRect();
-        mouseX.set(clientX - left);
-        mouseY.set(clientY - top);
-      }
-    }, 50),
-    [] // Remove mouseX and mouseY from dependency array
-  ); // Throttle the updates to reduce re-renders
+interface CardProps extends PropsWithChildren {
+  className?: string;
+}
 
-  const maskImage = useMotionTemplate`radial-gradient(240px at ${mouseX}px ${mouseY}px, white, transparent)`;
-  const style = { maskImage, WebkitMaskImage: maskImage };
+/**
+ * Dark card with a dithered spotlight: a 50% Bayer texture revealed through a
+ * block-dithered radial mask that follows the pointer.
+ */
+export const Card: FC<CardProps> = memo(({ children, className }) => {
+  const lightRef = useRef<HTMLDivElement>(null);
+
+  const onPointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
+    const light = lightRef.current;
+    if (!light) {
+      return;
+    }
+    if (!light.dataset.ready) {
+      const mask = `url(${ditheredRadialMask(RADIUS, 4)})`;
+      light.style.maskImage = mask;
+      light.style.webkitMaskImage = mask;
+      light.dataset.ready = "1";
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = Math.round((event.clientX - rect.left - RADIUS) / 4) * 4;
+    const y = Math.round((event.clientY - rect.top - RADIUS) / 4) * 4;
+    light.style.maskPosition = `${x}px ${y}px`;
+    light.style.webkitMaskPosition = `${x}px ${y}px`;
+  }, []);
 
   return (
-    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: Mouse movement only drives decorative card lighting.
-    // biome-ignore lint/a11y/noStaticElementInteractions: Mouse movement only drives decorative card lighting.
     <div
-      className="group relative z-0 overflow-hidden rounded-xl border border-zinc-600 duration-700 hover:border-zinc-400/50 hover:bg-zinc-800/10 md:gap-8"
-      onMouseMove={onMouseMove}
+      className={clsx(
+        "group relative z-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 transition-colors duration-300 hover:border-zinc-600",
+        className
+      )}
+      onPointerMove={onPointerMove}
     >
-      <div className="pointer-events-none">
-        <div className="absolute inset-0 z-0 [mask-image:linear-gradient(black,transparent)] transition duration-1000" />
-        <motion.div
-          className="absolute inset-0 z-1 bg-gradient-to-br via-zinc-100/10 opacity-100 transition duration-1000 group-hover:opacity-50"
-          style={style}
-        />
-        <motion.div
-          className="absolute inset-0 z-1 opacity-0 mix-blend-overlay transition duration-1000 group-hover:opacity-100"
-          style={style}
-        />
-      </div>
-      {children}
+      <div
+        aria-hidden="true"
+        className="bg-dither-50 pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        ref={lightRef}
+        style={{ maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }}
+      />
+      <div className="relative z-10 h-full">{children}</div>
     </div>
   );
 });
 
-export default Card; // Export default if you are using this component across your app
+export default Card;
