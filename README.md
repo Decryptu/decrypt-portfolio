@@ -1,6 +1,7 @@
 # [decrypt.im](https://decrypt.im)
 
-Personal portfolio and service pages built with [Next.js](https://nextjs.org/),
+Portfolio of Decrypt, forward deployed engineer (product, backend, auth,
+self-hosted infrastructure and design). Built with [Next.js](https://nextjs.org/),
 [Tailwind CSS](https://tailwindcss.com/), [Velite](https://velite.js.org/) and
 deployed on [Vercel](https://vercel.com/).
 
@@ -19,7 +20,8 @@ bun dev
 
 - `src/app/automations`: automation service page
 - `src/app/_ai-chat`: AI chat service page, kept out of routing as a private folder
-- `src/app/projects`: portfolio projects
+- `src/app/projects`: portfolio projects (content in `src/content/projects`,
+  frontmatter supports `role` and `stack`; tag order lives in `src/lib/tags.ts`)
 - `src/app/experiments`: visual experiments
 - `src/lib/contact-actions.ts`: shared contact form action
 

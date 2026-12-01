@@ -4,9 +4,9 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   description:
-    "Get in touch with Decrypt for branding, UI/UX design, web development or custom automation work. Reach out by email, GitHub or X.",
+    "Get in touch with Decrypt for forward deployed engineering, backend and infrastructure, security hardening, product work or custom automations. Reach out by email, GitHub or X.",
   path: "/contact",
-  title: "Contact: Hire an Independent Designer & Developer",
+  title: "Contact: Hire a Forward Deployed Engineer",
 });
 
 export default function ContactLayout({

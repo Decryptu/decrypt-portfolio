@@ -4,6 +4,7 @@ import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import type { projects as projectsType } from "#site/content";
+import { sortTags } from "@/lib/tags";
 import { Card } from "../components/card";
 import { ViewCount } from "../components/view-count";
 import IconMapper from "../icons/icon-mapper";
@@ -56,7 +57,10 @@ export const ProjectsContent: React.FC<Props> = ({
           Projects
         </h2>
         <p className="mt-4 text-zinc-400">
-          Here is a list of projects I have contributed to.
+          Products I scoped, built and keep running, for clients and for myself.
+          Most of the work is behind the screenshots: APIs, auth, servers, data
+          pipelines and monitoring. Further down is the brand and interface
+          design work I started with.
         </p>
         <div className="mt-4">
           <TagFilter
@@ -77,66 +81,7 @@ export const ProjectsContent: React.FC<Props> = ({
 
       {hasHighlighted ? (
         <div className="mx-auto grid grid-cols-1 gap-8 lg:grid-cols-2">
-          {showFeatured ? (
-            <Card>
-              <Link
-                className="block h-full"
-                href={`/projects/${featured.slugAsParams}`}
-              >
-                <article className="relative flex h-full w-full flex-col p-4 md:p-8">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="text-xs text-zinc-100">
-                      {featured.date ? (
-                        <time dateTime={new Date(featured.date).toISOString()}>
-                          {Intl.DateTimeFormat(undefined, {
-                            dateStyle: "medium",
-                          }).format(new Date(featured.date))}
-                        </time>
-                      ) : (
-                        <span>SOON</span>
-                      )}
-                    </div>
-                    <span className="flex items-center gap-1 text-xs text-zinc-500">
-                      <Eye className="h-4 w-4" />
-                      <ViewCount slug={featured.slugAsParams} type="projects" />
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {featured.icon ? (
-                      <IconMapper
-                        className="mt-5 h-4 w-4 text-zinc-200 sm:h-6 sm:w-6"
-                        name={featured.icon}
-                      />
-                    ) : null}
-                    <h2
-                      className="font-display mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-4xl"
-                      id="featured-post"
-                    >
-                      {featured.title}
-                    </h2>
-                  </div>
-                  <p className="mt-4 leading-8 text-zinc-400 duration-150 group-hover:text-zinc-300">
-                    {featured.description}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {featured.tags?.map((tag) => (
-                      <span
-                        className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-200"
-                        key={tag}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-auto pt-4">
-                    <p className="hidden text-zinc-200 hover:text-zinc-50 lg:block">
-                      Read more <span aria-hidden="true">&rarr;</span>
-                    </p>
-                  </div>
-                </article>
-              </Link>
-            </Card>
-          ) : null}
+          {showFeatured ? <FeaturedCard project={featured} /> : null}
           {showTop2 || showTop3 ? (
             <div className="mx-auto flex w-full flex-col gap-8 border-t border-gray-900/10 lg:mx-0 lg:border-t-0">
               {showTop2 && (
@@ -204,3 +149,68 @@ export const ProjectsContent: React.FC<Props> = ({
     </>
   );
 };
+
+const FeaturedCard: React.FC<{ project: Project }> = ({
+  project: featured,
+}) => (
+  <Card>
+    <Link className="block h-full" href={`/projects/${featured.slugAsParams}`}>
+      <article className="relative flex h-full w-full flex-col p-4 md:p-8">
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-xs text-zinc-100">
+            {featured.date ? (
+              <time dateTime={new Date(featured.date).toISOString()}>
+                {Intl.DateTimeFormat(undefined, {
+                  dateStyle: "medium",
+                }).format(new Date(featured.date))}
+              </time>
+            ) : (
+              <span>SOON</span>
+            )}
+          </div>
+          <span className="flex items-center gap-1 text-xs text-zinc-500">
+            <Eye className="h-4 w-4" />
+            <ViewCount slug={featured.slugAsParams} type="projects" />
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          {featured.icon ? (
+            <IconMapper
+              className="mt-5 h-4 w-4 text-zinc-200 sm:h-6 sm:w-6"
+              name={featured.icon}
+            />
+          ) : null}
+          <h2
+            className="font-display mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-4xl"
+            id="featured-post"
+          >
+            {featured.title}
+          </h2>
+        </div>
+        {featured.role ? (
+          <p className="mt-3 text-xs font-medium tracking-wide text-zinc-500 uppercase">
+            {featured.role}
+          </p>
+        ) : null}
+        <p className="mt-4 leading-8 text-zinc-400 duration-150 group-hover:text-zinc-300">
+          {featured.description}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {sortTags(featured.tags ?? []).map((tag) => (
+            <span
+              className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-200"
+              key={tag}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+        <div className="mt-auto pt-4">
+          <p className="hidden text-zinc-200 hover:text-zinc-50 lg:block">
+            Read more <span aria-hidden="true">&rarr;</span>
+          </p>
+        </div>
+      </article>
+    </Link>
+  </Card>
+);

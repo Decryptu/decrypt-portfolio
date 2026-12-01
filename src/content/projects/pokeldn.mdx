@@ -1,15 +1,15 @@
 ---
 title: PokeLDN
-description: An ESP32-powered Pokémon local wireless toolkit for macOS, Windows and Linux, with a desktop app I designed and built.
+description: An ESP32-powered toolkit that talks to retail Pokémon games over the Switch's local wireless protocol. I wrote the firmware, reverse-engineered the protocols and built the desktop app for macOS, Windows and Linux.
 date: "2026-09-25"
 repository: https://github.com/Decryptu/pokeldn
 url: https://pokeldn.app/
-tags: ["Dev", "UI", "UX", "Open Source", "Game"]
+role: Creator · Firmware, protocols & desktop app
+stack: ["ESP-IDF", "C", "Python", "ESP32", "Reverse engineering"]
+tags: ["Embedded", "Security", "Native", "Open Source", "Game", "UI/UX"]
 published: true
 icon: "RadioTower"
 ---
-
-# PokeLDN
 
 PokeLDN connects a computer to retail Pokémon games over the Switch's local
 wireless protocol. My ESP32 firmware handles the radio over USB, bringing the
@@ -18,8 +18,8 @@ or Switch 2.
 
 ![PokeLDN desktop app offering a shiny Chansey for a FireRed trade](/images/pokeldn-app.webp)
 
-I designed and built the full app, including its UI and UX, the ESP32 firmware
-and the game protocol implementations. The interface flashes the board,
+I built all of it: the ESP32 firmware, the game protocol implementations and
+the desktop app, including its UI and UX. The interface flashes the board,
 builds legal Pokémon, queues trades and shows incoming Pokémon live.
 
 Trading works across seven game families, from FireRed and LeafGreen to
@@ -38,7 +38,7 @@ Legends Z-A, with Mystery Gift and link battles in supported games.
   <source src="/videos/pokeldn-trade.mp4" type="video/mp4" />
 </video>
 
-## Skills
+## What it took
 
 - Desktop UI and UX design, from board setup to live trade sessions
 - Embedded C firmware for ESP32, ESP32-S3 and ESP32-C3 with ESP-IDF

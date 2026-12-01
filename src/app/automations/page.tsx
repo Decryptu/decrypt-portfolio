@@ -50,8 +50,8 @@ const ClosingBlock: React.FC = () => (
   <section className="mx-auto max-w-3xl px-6 pb-16 text-center">
     <div className="mx-auto h-px w-24 bg-zinc-800" />
     <p className="mt-8 text-zinc-400">
-      Ten years in graphic design. Artistic direction included on every bot.
-      Maintained after launch, not just shipped.
+      Hosted on infrastructure I run, monitored, and maintained after launch,
+      not just shipped. Ten years of design means the output looks right too.
     </p>
   </section>
 );

@@ -1,46 +1,59 @@
 ---
 title: Cryptoast
-description: Rebranding, logo creation, YouTube & articles thumbnail designs, web design, banner creation, NFT design, video editing & creation, animation, CTA creation...
+description: France's crypto education and news media. I build and run its mobile app end to end, including the self-hosted API, auth, push notifications and the VPS behind it, plus internal tools and years of brand and design work.
 date: "2018-02-16"
 url: https://cryptoast.fr
-tags: ["UI", "Dev", "Logo", "Branding", "NFT", "Content", "App"]
+role: Mobile app, backend & infrastructure · Design since 2018
+stack: ["Expo", "React Native", "Express", "Redis", "Docker", "nginx", "pm2", "Privy", "Next.js"]
+tags: ["Backend", "Infra", "Security", "Mobile", "AI", "UI/UX", "Branding", "Content", "NFT"]
 published: true
 icon: "Newspaper"
 ---
 
-The site that explains everything from A to Z about **Bitcoin, blockchain, and cryptocurrencies**. Features news and explanatory articles.
+Cryptoast explains Bitcoin, blockchain and crypto from A to Z, with news, guides and courses. I have worked with them since 2018, first on design, and now mostly on their app and the infrastructure behind it.
+
+## Mobile app
+
+I built the Cryptoast app for iOS and Android with Expo and React Native: news, market data, videos, courses, home-screen widgets, Sign in with Apple, and a gamification system where readers earn TOASTS through streaks, quests, a prize wheel and a shop.
+
+![Cryptoast mobile app](/images/cryptoast-mobile.webp)
+
+## API and infrastructure
+
+The app never talks to WordPress or third-party APIs directly. It goes through an API and cache server that I wrote and run on my own VPS.
+
+- **Aggregation and caching**: articles, market prices and history, YouTube videos and live news are cached in Redis and refreshed by cron workers. Publishing an article triggers a webhook that refreshes the right cache and pre-generates its audio version.
+- **Auth**: account creation and login go through Privy, proxied to the WordPress backend. Email ownership is verified at sign-up, and large uploads require a valid token.
+- **Push notifications**: device registration, per-device preferences, and deduplication so nobody gets the same alert twice.
+- **Abuse protection**: per-IP rate limits shared across pm2 workers through Redis and tuned for French mobile carriers, where thousands of phones share one IP. Cache keys only accept a fixed set of parameters, so random query strings cannot force upstream calls. Request bodies are capped, and refresh or flush actions need an admin token.
+- **Webhooks**: the news webhook is IP-allowlisted, and its payload is strictly validated, so even a spoofed call can only store well-formed news items.
+- **Server hardening**: nginx is the only public entry point. The app is containerised, Redis is bound to loopback (Docker bypasses ufw otherwise), Express trusts exactly one proxy hop so client IPs cannot be spoofed, and dependencies are pinned and patched as soon as advisories land.
+- **Automated defence**: fail2ban and CrowdSec ban abusive IPs on their own, unattended-upgrades applies security patches, and ClamAV scans for malware.
+- **Operations**: I watch the logs, health checks and cache statistics, so problems show up before users notice them.
+
+## Internal tools
+
+- **News admin**: a real-time collaborative editor for the newsroom's live feed, with presence indicators, edit locks, and Google sign-in restricted to the company Workspace.
+- **Thumbnail bot**: a Discord bot that generates article thumbnails in the house style with an image model, then watermarks and optimises them.
+- **Beginner's course platform**: a custom WordPress theme in PHP and JavaScript with progress tracking across several courses.
+
+![Cryptoast course platform](/images/cryptoast-parcours-1.webp)
+
+## Web design
 
 <Callout emoji="⚠️" variant="danger">
-Disclaimer: I no longer work with this client on the website’s design. The current live website does not reflect my design work. Please refer exclusively to the screenshots on this page for an accurate view of my contributions.
+I no longer work on the website's design, and the live site does not reflect my work. The screenshots below show what I designed.
 </Callout>
 
-## Web Design
+I reworked the site architecture for easier navigation and better SEO, then designed the new site in Figma.
 
-- **Site Architecture:** Revamping the site architecture to facilitate navigation and optimize SEO.
-- **Design Overhaul:** Creating the new design on Figma.
+![Cryptoast article page](/images/cryptoast-article.webp)
 
-![](/images/cryptoast-article.webp)
+![Cryptoast homepage](/images/cryptoast-home.webp)
 
-![](/images/cryptoast-home.webp)
+## Brand identity
 
-## Mobile App Development
-
-- **Cross-Platform Development:** Built their mobile application using Expo React Native with TypeScript.
-- **Multi-Platform Support:** Developed for both Android and iOS platforms.
-
-![](/images/cryptoast-mobile.webp)
-
-## Beginner's Course Platform
-
-- **Full WordPress Development:** Created a complete WordPress theme and website using PHP, JavaScript, and related technologies.
-- **Course Management System:** Built a comprehensive course platform with progress tracking across multiple courses.
-
-![](/images/cryptoast-parcours-1.webp)
-
-## Brand Guidelines
-
-- **New Guidelines:** Developing a graphic charter for the various network channels.
-- **New Logo:** Designing a more modern logo.
+A more modern logo and brand guidelines for every channel.
 
 ![](/images/cryptoast-app.webp)
 
@@ -52,7 +65,7 @@ Disclaimer: I no longer work with this client on the website’s design. The cur
 
 ## Infographics
 
-- **Twitter:** Creating infographics for social media threads.
+Infographics for social media threads.
 
 ![](/images/toast-cm-1.webp)
 
@@ -66,8 +79,7 @@ Disclaimer: I no longer work with this client on the website’s design. The cur
 
 ## Thumbnails
 
-- **YouTube:** Creating thumbnails for various YouTube videos (+500).
-- **Articles:** Designing thumbnails for articles (+800).
+More than 500 YouTube thumbnails and 800 article thumbnails.
 
 ![](/images/cryptoast-vitalik.webp)
 
@@ -111,7 +123,7 @@ Disclaimer: I no longer work with this client on the website’s design. The cur
 
 ## NFT
 
-- **Zora:** Creating a free commemorative NFT collection.
+A free commemorative NFT collection on Zora.
 
 ![](/images/cryptoast-nft-001.webp)
 

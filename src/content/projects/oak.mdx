@@ -1,91 +1,84 @@
 ---
 title: OAK Research
-description: A comprehensive cryptocurrency analytics platform offering real-time data, market insights, and in-depth research. Features include cryptocurrency rankings, detailed asset analytics, a crypto and economic calendar, and a curated Alpha Feed, built with Next.js, TailwindCSS, and Strapi CMS.
+description: CTO of a crypto research and market-data platform. I own the product, the Strapi backend running as a load-balanced cluster, the data pipelines, the bots, the private AI data layer for the team, and the servers it all runs on.
 date: "2024-11-04"
 url: https://oakresearch.io/en/home
-tags: ["Dev", "UI", "UX"]
+role: CTO · Product, backend & infrastructure
+stack: ["Next.js", "Strapi v5", "nginx", "pm2", "WireGuard", "Cloudflare", "AWS S3", "Bun", "TypeScript", "MCP"]
+tags: ["Product", "Backend", "Infra", "Security", "AI", "Frontend", "UI/UX", "Branding"]
 published: true
 icon: "Trees"
 ---
 
-## OAK Research Platform
+## Overview
 
-OAK Research is a sophisticated cryptocurrency analytics platform that serves as a central hub for crypto market data, analysis, and research. Built with modern web technologies and designed with user experience in mind, the platform delivers real-time insights and comprehensive market data to empower informed decision-making in the digital asset space.
+OAK Research publishes crypto and macro research alongside live market data: asset rankings, detailed asset pages, an economic and crypto calendar, and a curated Alpha Feed. As CTO I decide what gets built with the analysts, then design it, build it and keep it running.
 
-### Technical Overview
+The first version shipped in two months, with Paul Surrans on the initial backend architecture. Since then I have owned the whole stack: frontend, backend, data, bots and servers.
 
-The platform was developed over a two-month period using a modern tech stack:
+![OAK Research homepage](/images/oak-home.webp)
 
-- **Frontend**: Next.js with TailwindCSS and shadcn/ui components
-- **Backend**: Strapi CMS for flexible content management
-- **Features**: Real-time data updates, instant page transitions, dark/light mode
-- **Collaboration**: Developed alongside Paul Surrans, who focused on backend architecture
+## Infrastructure
 
-### Key Features
+The platform is self-hosted and split so that a problem in one place stays there.
 
-#### Homepage Dashboard
-The landing page provides an immediate overview of the crypto market landscape, featuring carefully curated content and real-time market data.
+- **Load-balanced backend**: Strapi v5 runs as four instances behind nginx (least-connection balancing), managed by pm2.
+- **Zero-downtime deploys**: the deploy script restarts one instance at a time and waits for its health check before moving on. If an instance fails, the rollout stops and the rest keep serving.
+- **Private network**: the frontend reaches the backend over a WireGuard tunnel on an internal vhost, never over the public internet.
+- **Locked-down origin**: public traffic goes through Cloudflare, and the origin only accepts Cloudflare and allowlisted IPs.
+- **Hardened servers**: fail2ban and CrowdSec block abusive traffic, unattended-upgrades keeps the system patched, and ClamAV scans for malware.
+- **Encrypted backups**: a daily job exports the database, encrypts it, and pushes it to S3 with daily, weekly and monthly retention, so a problem spotted late can still be rolled back. The job refuses to upload if encryption is not configured.
+- **Storage hygiene**: scheduled jobs remove orphaned media and old CDN logs from S3.
+- **Incident follow-up**: problems get written up. An nginx buffer misconfiguration once broke a page in production through `414` errors; the fix and its cause are documented next to the config.
 
-![Homepage Dashboard](/images/oak-home.webp)
+## Data pipelines
 
-#### In-Depth Research Articles
-Comprehensive analysis and research articles are presented in a clean, readable format optimized for both desktop and mobile viewing.
+A strictly typed pipeline, scheduled by pm2 on the same box, feeds the backend from CoinGecko, DefiLlama, Yahoo Finance, Hyperliquid, Derive and OpenAI. Every job is built the same way: retries with backoff on rate limits and server errors, throttled concurrency, cached mappings, and guarded cleanup that refuses to delete more than a safe share of rows in one run.
 
-![Research Library](/images/oak-posts.webp)
+![Cryptocurrency rankings](/images/oak-projects.webp)
 
-![Research Article Example](/images/oak-post.webp)
+![Asset analytics page](/images/oak-crypto.webp)
 
-#### Cryptocurrency Rankings
-A market overview and searchable cryptocurrency ranking, bringing together prices, market capitalization, trading volume, and price changes across multiple time periods.
+## OAK Desk: a private data layer for Claude
 
-![Cryptocurrency Rankings](/images/oak-projects.webp)
+I built an MCP server so the team's Claude (Claude Code, desktop and claude.ai) can read OAK's paid data sources in real time to research, write and fact-check articles.
 
-#### Crypto Analytics
-Detailed asset pages bring together live prices, market capitalization, trading volume, historical price charts, and related news, with tools for comparing cryptocurrencies.
+- **Keys never leave the server**: API keys live in Cloudflare Worker secrets. Tests check that they never show up in responses, logs or errors.
+- **Members only**: OAuth 2.1 sign-in through Cloudflare Access, with an email allowlist. Every call is tied to a person, and access can be revoked instantly.
+- **Quota protection**: response caching, per-user limits per minute and per day, and a global daily budget per upstream.
+- **Easy to roll out**: shipped as a Claude Code plugin with research skills, so the team installs it with three commands.
 
-![Crypto Analytics](/images/oak-crypto.webp)
+## Bots and automation
 
-#### Crypto and Economic Calendar
-A unified calendar for token unlocks, company earnings, economic releases, and Federal Reserve events. Day, week, and month views, event filters, and a personal asset selection help users track the dates that matter to them.
+- **Premium access bot**: links a member's account, grants the Premium role on Discord, and runs a daily audit that removes the role when a subscription expires.
+- **Alpha and article feeds**: publish new research and Alpha Feed entries to Discord and Telegram.
+- **Cache invalidation**: a webhook purges the right Cloudflare cache entries when content changes in the CMS.
+- **Maintenance page**: served from a Cloudflare Worker, so it stays up even when the origin is down.
 
-![Crypto and Economic Calendar](/images/oak-calendar.webp)
+## Product
 
-#### Alpha Feed
-A curated feed of crypto and traditional finance insights selected by OAK analysts. A searchable list sits alongside detailed analysis, linking each insight to relevant assets, market signals, and financial context.
+I scope the features with the analysts and design them myself.
+
+### Research library
+
+![Research library](/images/oak-posts.webp)
+
+![Research article](/images/oak-post.webp)
+
+### Crypto and economic calendar
+
+Token unlocks, company earnings, economic releases and Federal Reserve events in one calendar, with day, week and month views, filters, and a personal asset selection.
+
+![Crypto and economic calendar](/images/oak-calendar.webp)
+
+### Alpha Feed
+
+Crypto and traditional finance insights picked by OAK's analysts, each one linked to the assets, market signals and financial context it relates to.
 
 ![Alpha Feed](/images/oak-alpha-feed.webp)
 
-#### Brand Identity
-I designed the OAK Research logo, creating a visual identity that reflects the platform's professional and analytical nature.
+### Brand identity
 
-![OAK Research Logo](/images/oak-7.webp)
+I also designed the OAK Research logo.
 
-### Technical Achievements
-
-- **Performance Optimization**: Implemented advanced Next.js features to achieve instant page transitions and optimal loading speeds
-- **Responsive Design**: Created a fully responsive interface that maintains functionality across all device sizes
-- **Theme Implementation**: Developed a seamless dark/light mode system using TailwindCSS
-- **Data Integration**: Built robust real-time data pipelines for live market updates
-- **CMS Architecture**: Leveraged Strapi's flexibility to create a powerful content management system for research articles and market analysis
-
-### Development Process
-
-The project was completed in two months through efficient collaboration:
-
-- Led frontend development and design implementation
-- Worked closely with Paul Surrans on backend architecture
-- Implemented continuous integration and deployment pipelines
-- Established coding standards and documentation practices
-- Regular performance audits and optimization cycles
-
-### Results
-
-OAK Research successfully delivers a professional-grade cryptocurrency analysis platform that combines:
-
-- Lightning-fast performance with instant page transitions
-- Comprehensive market data and analysis tools
-- Clean, intuitive user interface with dark/light mode support
-- Robust backend architecture for reliable data delivery
-- Scalable content management system for research publication
-
-The platform stands as a testament to modern web development practices, combining powerful functionality with excellent user experience.
+![OAK Research logo](/images/oak-7.webp)

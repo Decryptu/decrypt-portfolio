@@ -2,6 +2,7 @@ import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 import type { projects } from "#site/content";
+import { sortTags } from "@/lib/tags";
 import { ViewCount } from "../components/view-count";
 import IconMapper from "../icons/icon-mapper";
 
@@ -50,11 +51,16 @@ export const Article: React.FC<Props> = ({ project }) => {
             {project.title}
           </h2>
         </div>
+        {project.role ? (
+          <p className="mt-2 text-xs font-medium tracking-wide text-zinc-500 uppercase">
+            {project.role}
+          </p>
+        ) : null}
         <p className="z-20 mt-4 text-sm text-zinc-400 duration-1000 group-hover:text-zinc-200">
           {project.description}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          {project.tags?.map((tag) => (
+          {sortTags(project.tags ?? []).map((tag) => (
             <span
               className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-200"
               key={tag}

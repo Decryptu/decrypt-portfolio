@@ -1,50 +1,36 @@
 ---
 title: CapybarApp
-description: A cryptocurrency dashboard I designed and built with React, from the interface to the data visualizations.
+description: A crypto market dashboard I designed and built in React. It started as an AI metrics dashboard, and I pivoted it once the data sources cost more than the product was worth.
 date: "2024-04-10"
-tags: ["UI", "Dev"]
+role: Creator · Product, design & frontend
+stack: ["React", "ECharts"]
+tags: ["Product", "Frontend", "UI/UX"]
 published: true
 icon: "Wand"
 ---
 
-CapybarApp started as a completely different project called CapybarIA, a dashboard for tracking AI-related data. I eventually dropped the original concept because of the cost of maintaining its data sources and turned it into a cryptocurrency dashboard instead.
-
-I handled the design and development of both projects myself, using React for the frontend.
+CapybarApp began as CapybarIA, a dashboard for AI-related data. I designed and built both versions in React.
 
 ## CapybarIA
 
-The original idea was to bring different AI-related metrics into a single dashboard. It included the combined market capitalization of AI companies, rankings of open-source language models, GitHub developer activity, and other statistics.
+The first idea was to put AI metrics in one place: the combined market cap of AI companies, rankings of open-source language models, GitHub developer activity and more, charted with ECharts.
 
-I built the interface with React and used ECharts to display the data.
+![CapybarIA dashboard](/images/capybaria-ui.webp)
 
-### UI/UX Design
+![CapybarIA logo](/images/capybaria-app.webp)
 
-![](/images/capybaria-ui.webp)
-
-### Logo Design
-
-![](/images/capybaria-app.webp)
-
-The main problem was the data. Most of the metrics relied on external APIs, and keeping everything updated was getting expensive. Rather than continue paying for those services, I decided to reuse the project for something else.
+The problem was the data. Most metrics came from paid APIs, and keeping them fresh cost more than the project could justify. So I kept the dashboard and changed the subject.
 
 ## CapybarApp
 
-CapybarApp kept the dashboard concept but switched its focus to cryptocurrencies.
-
-I redesigned the interface around crypto market data and built several features, including:
+The same concept, refocused on crypto markets, with data sources that are cheap to keep running:
 
 - A live ranking of the top 100 cryptocurrencies
-- A heatmap showing cryptocurrency market performance
-- Halving countdowns for different cryptocurrencies
+- A market performance heatmap
+- Halving countdowns for several networks
 
-The frontend was built with React, with charting libraries used for the data visualizations. I worked on everything from the layout and components to the overall visual design.
+![CapybarApp dashboard](/images/capybarapp-2.webp)
 
-### UI/UX Design
+![CapybarApp heatmap](/images/capybarapp-1.webp)
 
-![](/images/capybarapp-2.webp)
-
-![](/images/capybarapp-1.webp)
-
-The goal was to keep the interface simple and make market information easy to read without cramming too much data onto the screen.
-
-CapybarApp ended up being a more focused version of the original project, with a different set of features and fewer dependencies on expensive data sources.
+The goal was to make market data easy to read without cramming the screen. It is a small example of a decision I make often: when the running costs do not add up, change the product rather than keep paying.

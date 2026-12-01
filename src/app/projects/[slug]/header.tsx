@@ -13,6 +13,8 @@ interface Props {
     title: string;
     description: string;
     repository?: string;
+    role?: string;
+    stack?: string[];
   };
   views: number;
 }
@@ -55,7 +57,7 @@ export const Header: React.FC<Props> = ({ project, views }) => {
   if (project.repository) {
     links.push({
       href: project.repository,
-      label: "Github",
+      label: "GitHub",
     });
   }
   if (project.url) {
@@ -141,7 +143,7 @@ export const Header: React.FC<Props> = ({ project, views }) => {
               title="View counter for this page"
             >
               <Eye className="h-5 w-5" />{" "}
-              {Intl.NumberFormat("fr-FR", {
+              {Intl.NumberFormat("en-US", {
                 notation: "compact",
               }).format(currentViews)}
             </span>
@@ -165,12 +167,29 @@ export const Header: React.FC<Props> = ({ project, views }) => {
       <div className="relative isolate container mx-auto overflow-hidden py-24 sm:py-32">
         <div className="mx-auto flex max-w-7xl flex-col items-center px-6 text-center lg:px-8">
           <div className="mx-auto max-w-2xl lg:mx-0">
+            {project.role ? (
+              <p className="mb-4 text-xs font-medium tracking-[0.2em] text-zinc-400 uppercase">
+                {project.role}
+              </p>
+            ) : null}
             <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-6xl">
               {project.title}
             </h1>
             <p className="mt-6 text-lg leading-8 text-zinc-300">
               {project.description}
             </p>
+            {project.stack?.length ? (
+              <ul className="mt-8 flex flex-wrap justify-center gap-2">
+                {project.stack.map((item) => (
+                  <li
+                    className="rounded-full border border-zinc-700 bg-zinc-900/70 px-3 py-1 text-xs text-zinc-300"
+                    key={item}
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
 
           <div className="mx-auto mt-10 max-w-2xl lg:mx-0 lg:max-w-none">

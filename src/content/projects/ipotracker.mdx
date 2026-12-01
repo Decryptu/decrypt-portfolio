@@ -1,53 +1,60 @@
 ---
 title: IPO Tracker
-description: A real-time aggregator for upcoming IPOs and pre-IPO assets, bringing Hyperliquid HIP-3 perps, Jupiter PreStocks, official IPO data, and broker links together under one canonical company entity.
+description: A real-time aggregator for upcoming IPOs and pre-IPO markets. I designed it, built the three-part backend, a paid public API with keys, quotas and Stripe billing, and run all of it on my own VPS.
 date: "2026-06-05"
 url: https://ipotracker.net
-tags: ["Dev", "UI", "UX"]
+role: Founder · Product, backend & infrastructure
+stack: ["Next.js", "Bun", "Hono", "SQLite", "nginx", "pm2", "Stripe", "wagmi"]
+tags: ["Product", "Backend", "Infra", "Security", "Frontend", "UI/UX"]
 published: true
 icon: "ChartCandlestick"
 ---
 
-## IPO Tracker
-
-IPO Tracker is a real-time aggregator for upcoming IPOs and pre-IPO assets. It helps users find the next IPO, see which companies are about to go public, and compare every available source for a company under one canonical entity.
-
-The core idea is simple: no single number is the price of a private company. Hyperliquid HIP-3 pre-IPO perps, Jupiter PreStocks, official IPO pages, and broker listings can all imply different valuations. IPO Tracker brings those sources together so the spread itself becomes visible.
+IPO Tracker helps people find the next IPO and compare every place a private company is already priced. No single number is the price of a private company: Hyperliquid HIP-3 pre-IPO perps, Coinbase International markets, Jupiter PreStocks, official IPO filings and broker listings can all imply different valuations. IPO Tracker groups them under one company so the spread itself becomes visible.
 
 ![IPO Tracker homepage with IPO list](/images/ipotracker-home.webp)
 
-### What It Does
+## Architecture
 
-IPO Tracker aggregates pre-IPO and IPO-related markets into one public interface:
+Three services with strict boundaries, so each one can fail or restart without affecting the others.
 
-- **Canonical company pages**: Every source for a company is grouped under one entity.
-- **Live market data**: Prices, charts, and implied valuations update in real time.
-- **Source switching**: Users can move between Hyperliquid HIP-3 perps, Jupiter PreStocks, official IPO data, and broker links.
-- **IPO discovery**: The list and calendar make it easy to track companies that may go public soon.
-- **Public by default**: No wallet or account is required for browsing data.
+- **Collectors**: small Bun jobs scheduled by pm2 are the only code that talks to external APIs. Each one fetches a source, snapshots the raw data, normalises it, and writes prices into SQLite. A merge step then builds one canonical record per company.
+- **API**: a Bun and Hono server that only reads what the collectors produce. It holds no state that cannot be rebuilt, so it can be restarted at any time.
+- **Frontend**: Next.js polls that single API and never calls upstream providers from the browser.
 
-### Asset Pages
+## Paid public API
 
-Each company page is designed as a focused market view. Users can inspect live prices, chart movement, source-specific data, and links to external venues from a single place.
+The same data is sold as a public API, with the business logic in one place:
 
-For Hyperliquid HIP-3 markets, a wallet is only used when the user wants in-app trading. Everything else remains public and accessible without authentication.
+- API keys, plans, usage quotas, per-minute rate limits and history windows per plan
+- Stripe subscriptions with signed webhooks and a customer portal
+- Request logging with automatic retention, stricter input validation, and an error format that never leaks a stack trace
+
+## Running it
+
+- **Blue/green deploys**: nginx points at whichever backend is active, so a new version goes live by switching the upstream, and a rollback is the same switch in reverse.
+- **Hardened VPS**: fail2ban and CrowdSec ban abusive IPs, unattended-upgrades applies security patches, and ClamAV scans for malware.
+- **Two layers of rate limiting**: per-IP limits in nginx in front of the app's own per-key limits.
+- **Locked admin routes**: admin endpoints are refused by nginx and only reachable over loopback from the frontend's server. The blog CMS sits behind GitHub OAuth, and no backend secret ever reaches the browser.
+- **Safe defaults**: every secret-protected route refuses requests when its secret is missing, instead of quietly opening up.
+- **Guarded file serving**: static logos are protected against path traversal.
+- **Health checks and backups**: a health endpoint reports the version and the last data refresh, and blog content is backed up by script.
+- **Automated distribution**: self-hosted bots repost the news feed to Telegram, X and LinkedIn. They remember what they already sent, so a restart never posts twice and a fresh deploy never floods a channel.
+
+## Product
+
+### Asset pages
+
+Each company page is a focused market view: live prices, charts, source-specific data and links to external venues. A wallet is only needed to trade Hyperliquid HIP-3 markets from inside the app. Everything else is public, with no account required.
 
 ![IPO Tracker asset page with chart and price data](/images/ipotracker-asset.webp)
 
-### Search Experience
+### Search
 
-Search is built around fast company discovery. The modal keeps the experience lightweight while still surfacing the important context users need before opening an asset page.
+A command-palette search built for fast company lookup, with enough context to decide which page to open.
 
 ![IPO Tracker search modal](/images/ipotracker-search.webp)
 
-### Aggregation Backend
+### Positioning
 
-All list, chart, and calendar data comes from IPO Tracker's own aggregation backend. The browser never calls upstream providers directly, which keeps the frontend fast, consistent, and easier to reason about.
-
-The backend normalizes fragmented market sources into canonical company entities, then exposes the data needed for the homepage, search modal, calendar, and asset views.
-
-### Product Positioning
-
-IPO Tracker is built as an informational market-data product, not as a broker, exchange, dealer, or financial adviser. The interface is explicit that aggregated data can be delayed, incomplete, or inaccurate, and that pre-IPO and IPO-related instruments are high-risk and jurisdiction-dependent.
-
-That disclaimer is part of the product design: users get a clear data surface, but the app avoids presenting aggregated market signals as investment advice or recommendations.
+IPO Tracker is a market-data product, not a broker, exchange or adviser. The interface says clearly that aggregated data can be delayed or incomplete and that pre-IPO instruments are high risk. That framing is a product decision as much as a legal one.

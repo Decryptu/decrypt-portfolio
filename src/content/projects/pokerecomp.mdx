@@ -1,18 +1,16 @@
 ---
 title: PokeRecomp
-description: A playable native reimplementation of the Generation 1 and 2 Pokémon games, built from scratch in Godot 4 and GDScript.
+description: A playable native reimplementation of the Generation 1 and 2 Pokémon games, built from scratch in Godot 4 and shipped to eight platforms.
 date: "2026-08-02"
 url: https://pokerecomp.com/
-tags: ["Dev", "Open Source", "Game"]
+role: Creator · Engine, tooling & distribution
+stack: ["Godot 4", "GDScript", "CI builds"]
+tags: ["Native", "Open Source", "Game"]
 published: true
 icon: "Gamepad2"
 ---
 
-# PokeRecomp
-
-PokeRecomp is a native reimplementation of Pokémon Red, Blue, Yellow, Gold,
-Silver and Crystal, built from scratch in Godot 4 and GDScript. It is not an emulator: bring your
-own verified cartridge dump and the game decodes it locally.
+PokeRecomp reimplements Pokémon Red, Blue, Yellow, Gold, Silver and Crystal from scratch in Godot 4 and GDScript. It is not an emulator: players bring their own verified cartridge dump, and the game decodes it locally.
 
 <video
   aria-label="PokeRecomp gameplay"
@@ -27,17 +25,18 @@ own verified cartridge dump and the game decodes it locally.
   <source src="/videos/pokerecomp-gameplay.mp4" type="video/mp4" />
 </video>
 
-The playable alpha supports all six games across Windows, macOS,
-Linux, Android, iPhone and iPad, Nintendo Switch homebrew and ARM devices. It
-also supports keyboards, gamepads and touch controls. Generation 3 support
-for Ruby, Sapphire, Emerald, FireRed and LeafGreen is in progress.
+The playable alpha runs all six games on Windows, macOS, Linux, Android, iPhone and iPad, Nintendo Switch homebrew and ARM devices, with keyboard, gamepad and touch controls. Generation 3 support (Ruby, Sapphire, Emerald, FireRed and LeafGreen) is in progress.
 
 ![PokeRecomp homepage and download options](/images/pokerecomp-home.webp)
+
+## Mods
+
+A built-in mod system lets players replace content, art and even the renderer.
 
 ![PokeRecomp mod library](/images/pokerecomp-mods.webp)
 
 ## Highlights
 
 - Open-source Godot 4 engine under the MIT licence
-- Native builds for eight platforms
-- Built-in mod support for content, art and renderer replacements
+- Native builds for eight platforms from one codebase
+- Content, art and renderer replacement through mods

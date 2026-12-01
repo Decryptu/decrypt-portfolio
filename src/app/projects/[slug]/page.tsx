@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { projects } from "#site/content";
 import { Mdx } from "@/app/components/mdx";
 import { pageMetadata } from "@/lib/seo";
+import { sortTags, tagLabels } from "@/lib/tags";
 import { Header } from "./header";
 import { Toc } from "./toc";
 import "./mdx.css";
@@ -21,23 +22,14 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
     }));
 }
 
-const tagLabels: Record<string, string> = {
-  App: "App Design",
-  Dev: "Development",
-  Game: "Game Development",
-  Logo: "Logo Design",
-  NFT: "NFT Art",
-  Print: "Print Design",
-  UI: "UI/UX",
-  UX: "UI/UX",
-};
-
 const describeTags = (title: string, tags: string[]) => {
-  const labels = [...new Set(tags.map((tag) => tagLabels[tag] ?? tag))].filter(
+  const labels = [
+    ...new Set(sortTags(tags).map((tag) => tagLabels[tag] ?? tag)),
+  ].filter(
     (label) => !title.toLowerCase().includes(label.split(" ")[0].toLowerCase())
   );
 
-  return labels.slice(0, 2).join(" & ") || "Design";
+  return labels.slice(0, 2).join(" & ") || "Engineering";
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

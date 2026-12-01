@@ -1,43 +1,34 @@
 ---
 title: Claude Meter
-description: A native macOS menu bar app for monitoring Claude AI usage in real-time. Built with Swift and SwiftUI, featuring automatic credential detection and privacy-first design.
+description: A native macOS menu bar app that shows Claude subscription usage in real time. Swift and SwiftUI, no dependencies, no setup, and nothing leaves the machine.
 date: "2025-11-05"
-url: https://github.com/Decryptu/claude-meter
-tags: ["Dev"]
+repository: https://github.com/Decryptu/claude-meter
+role: Creator · Native macOS
+stack: ["Swift", "SwiftUI", "macOS 13+"]
+tags: ["Native", "AI", "Open Source"]
 published: true
 icon: "Gauge"
 ---
 
-# Claude Meter
+Claude Meter sits in the macOS menu bar and shows how much of your Claude subscription you have used, with a ring indicator you can read at a glance.
 
-A native macOS menu bar application for monitoring Claude AI subscription usage in real-time. Built entirely in Swift with SwiftUI, this tool showcases native macOS development skills and thoughtful UX design.
+![Claude Meter logo](/images/claudemeter-logo.webp)
 
-![Claude Meter Logo](/images/claudemeter-logo.webp)
+## Zero setup
 
-## What It Does
+There are no API keys to paste and nothing to configure. The app finds your session on its own, from the Claude desktop app or from Chrome and Brave cookies, and refreshes every 60 seconds. It can launch at login.
 
-Claude Meter sits in your menu bar and displays your Claude subscription usage statistics without requiring any API keys or manual configuration. It automatically detects credentials from either the Claude Desktop app or web browser cookies (Chrome, Brave), making it seamless to use.
+![Claude Meter in the menu bar](/images/claudemeter-screenshot.webp)
 
-## Key Features
+## Privacy first
 
-- **Menu Bar Integration**: Lightweight app with a ring-style indicator showing usage at a glance
-- **Automatic Detection**: No setup needed, automatically finds credentials from Claude Desktop or browser
-- **Real-Time Monitoring**: Refreshes every 60 seconds to keep you informed
-- **Launch at Login**: Optional auto-start for continuous monitoring
-- **Privacy-First**: All data stays local, zero telemetry, open-source codebase
+The app reads local credentials, so it is built to deserve that trust:
 
-![Claude Meter Screenshot](/images/claudemeter-screenshot.webp)
+- It only ever talks to claude.ai
+- No telemetry and no third-party dependencies
+- Everything stays on the machine
+- Open source under the MIT licence, so anyone can check
 
-## Technical Stack
+## Stack
 
-- **Language**: Swift 5.9+
-- **Framework**: SwiftUI for native macOS UI
-- **Platform**: macOS 13+
-- **Architecture**: Native macOS frameworks, no external dependencies
-- **License**: MIT (fully open-source)
-
-## Design Philosophy
-
-The app was designed with a focus on simplicity and privacy. It monitors account-based usage (not API consumption) and keeps everything local, communicating only with claude.ai. The menu bar integration provides non-intrusive access to usage stats without cluttering the interface.
-
-This project demonstrates proficiency in Swift development, macOS system integration, and creating polished native applications with attention to user privacy and experience.
+Swift 5.9 and SwiftUI on macOS 13 or later, using only native frameworks.

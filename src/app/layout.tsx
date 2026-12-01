@@ -7,14 +7,14 @@ import "./global.css";
 
 export const metadata: Metadata = {
   description:
-    "Independent designer and full-stack developer specializing in graphic design, web design, UI/UX, and web/mobile app development.",
+    "Forward deployed engineer: I scope products with the team, then build and run them end to end. Backend, auth, security, self-hosted infrastructure, monitoring, and design.",
   icons: {
     shortcut: "/favicon.png",
   },
   metadataBase: new URL("https://decrypt.im"),
   openGraph: {
     description:
-      "Independent designer and full-stack developer specializing in graphic design, web design, UI/UX, and web/mobile app development.",
+      "Forward deployed engineer: I scope products with the team, then build and run them end to end. Backend, auth, security, self-hosted infrastructure, monitoring, and design.",
     images: [
       {
         height: 1080,
@@ -24,7 +24,8 @@ export const metadata: Metadata = {
     ],
     locale: "en-US",
     siteName: "decrypt.im",
-    title: "Decrypt Portfolio | Independent Designer & Full-Stack Developer",
+    title:
+      "Decrypt | Forward Deployed Engineer: Product, Backend & Infrastructure",
     type: "website",
     url: "https://decrypt.im/",
   },
@@ -40,7 +41,8 @@ export const metadata: Metadata = {
     index: true,
   },
   title: {
-    default: "Decrypt Portfolio | Independent Designer & Full-Stack Developer",
+    default:
+      "Decrypt | Forward Deployed Engineer: Product, Backend & Infrastructure",
     template: "%s | Decrypt Portfolio",
   },
   twitter: {
