@@ -29,17 +29,6 @@ const founded = [
   { href: "/projects/pokeldn", label: "PokeLDN" },
 ] as const;
 
-const capabilities = [
-  "Product scoping",
-  "Backend & APIs",
-  "Auth & security",
-  "Self-hosted infra",
-  "Monitoring",
-  "Data pipelines",
-  "AI tooling",
-  "Design",
-] as const;
-
 const listSeparator = (index: number, length: number) => {
   if (index === 0) {
     return "";
@@ -103,17 +92,6 @@ export default function Home() {
             .
           </p>
         </div>
-
-        <ul className="hidden max-w-xl flex-wrap justify-center gap-2 sm:flex">
-          {capabilities.map((capability) => (
-            <li
-              className="rounded-full border border-zinc-800 bg-zinc-900/60 px-3 py-1 text-xs text-zinc-400"
-              key={capability}
-            >
-              {capability}
-            </li>
-          ))}
-        </ul>
 
         <div className="flex items-center gap-3 pt-2">
           <Link
