@@ -51,11 +51,6 @@ export const Article: React.FC<Props> = ({ project }) => {
             {project.title}
           </h2>
         </div>
-        {project.role ? (
-          <p className="mt-2 text-xs font-medium tracking-wide text-zinc-500 uppercase">
-            {project.role}
-          </p>
-        ) : null}
         <p className="z-20 mt-4 text-sm text-zinc-400 duration-1000 group-hover:text-zinc-200">
           {project.description}
         </p>

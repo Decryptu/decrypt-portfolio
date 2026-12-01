@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import Image from "next/image";
 import type React from "react";
 import { useEffect, useState } from "react";
@@ -29,7 +30,7 @@ const ClickableImage: React.FC<ClickableImageProps> = ({
     }
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = "";
     };
   }, [show]);
 
@@ -37,19 +38,27 @@ const ClickableImage: React.FC<ClickableImageProps> = ({
     <div
       aria-labelledby="lightboxImage"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className="fixed inset-0 z-[1100] flex items-center justify-center"
       role="dialog"
       tabIndex={-1}
     >
       <button
         aria-label="Close image preview"
-        className="absolute inset-0 bg-black/50"
+        className="absolute inset-0 cursor-zoom-out bg-black/80 backdrop-blur-sm"
         onClick={() => setShow(false)}
         type="button"
       />
+      <button
+        aria-label="Close"
+        className="absolute top-4 right-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-zinc-900/60 text-zinc-400 ring-1 ring-zinc-700/60 backdrop-blur transition-colors hover:bg-zinc-800 hover:text-white"
+        onClick={() => setShow(false)}
+        type="button"
+      >
+        <X className="h-4 w-4" strokeWidth={1.75} />
+      </button>
       <Image
         alt={alt}
-        className="relative z-10 h-[95vh] w-auto max-w-full object-contain"
+        className="pointer-events-none relative z-10 h-auto max-h-[92vh] w-auto max-w-[95vw] object-contain"
         height={1200}
         id="lightboxImage"
         sizes="100vw"
@@ -67,7 +76,7 @@ const ClickableImage: React.FC<ClickableImageProps> = ({
     <>
       <button
         aria-label={`Open image preview: ${alt}`}
-        className="not-prose block overflow-hidden rounded-md border border-zinc-200 p-0 leading-none dark:border-zinc-800"
+        className="not-prose block cursor-zoom-in overflow-hidden rounded-md border border-zinc-200 p-0 leading-none dark:border-zinc-800"
         onClick={() => setShow(true)}
         type="button"
       >

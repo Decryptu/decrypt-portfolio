@@ -2,7 +2,6 @@
 
 import {
   ArrowUpRight,
-  Bot,
   BriefcaseBusiness,
   Contact,
   Ellipsis,
@@ -74,11 +73,6 @@ const NavigationBar = () => {
       Icon: BriefcaseBusiness,
       label: "Projects",
       path: "/projects",
-    },
-    {
-      Icon: Bot,
-      label: "Automations",
-      path: "/automations",
     },
     { Icon: Contact, label: "Contact", path: "/contact" },
   ] as const;

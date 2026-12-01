@@ -13,7 +13,6 @@ interface Props {
     title: string;
     description: string;
     repository?: string;
-    role?: string;
     stack?: string[];
   };
   views: number;
@@ -167,11 +166,6 @@ export const Header: React.FC<Props> = ({ project, views }) => {
       <div className="relative isolate container mx-auto overflow-hidden py-24 sm:py-32">
         <div className="mx-auto flex max-w-7xl flex-col items-center px-6 text-center lg:px-8">
           <div className="mx-auto max-w-2xl lg:mx-0">
-            {project.role ? (
-              <p className="mb-4 text-xs font-medium tracking-[0.2em] text-zinc-400 uppercase">
-                {project.role}
-              </p>
-            ) : null}
             <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-6xl">
               {project.title}
             </h1>

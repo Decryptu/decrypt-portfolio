@@ -67,17 +67,15 @@ export default function Home() {
       <div className="animate-fade-right animate-glow hidden h-px w-screen bg-linear-to-r from-zinc-300/0 via-zinc-300/50 to-zinc-300/0 md:block" />
 
       <div className="animate-fade-in z-10 mx-6 mt-12 flex max-w-3xl flex-col items-center gap-6 text-center">
-        <p className="text-xs font-medium tracking-[0.25em] text-zinc-400 uppercase">
-          Forward deployed engineer
-        </p>
         <h2 className="text-base leading-7 text-balance text-zinc-400 sm:text-lg sm:leading-8">
-          I embed with a team, work out what the product actually needs, then
-          ship it end to end: the feature, the API behind it, the auth that
-          protects it, and the server, monitoring and backups that keep it
-          running. Ten years in, starting from design, so it looks right too.
+          I'm a forward deployed engineer. I embed with a team, work out what
+          the product actually needs, then ship it end to end: the feature, the
+          API behind it, the auth that protects it, and the server, monitoring
+          and backups that keep it running. Ten years in, starting from design,
+          so it looks right too.
         </h2>
 
-        <div className="space-y-2 text-sm leading-6 text-zinc-500">
+        <div className="text-sm leading-6 text-zinc-500">
           <p>
             Currently{" "}
             {current.map((item, index) => (

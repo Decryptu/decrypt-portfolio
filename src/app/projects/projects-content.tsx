@@ -187,11 +187,6 @@ const FeaturedCard: React.FC<{ project: Project }> = ({
             {featured.title}
           </h2>
         </div>
-        {featured.role ? (
-          <p className="mt-3 text-xs font-medium tracking-wide text-zinc-500 uppercase">
-            {featured.role}
-          </p>
-        ) : null}
         <p className="mt-4 leading-8 text-zinc-400 duration-150 group-hover:text-zinc-300">
           {featured.description}
         </p>
