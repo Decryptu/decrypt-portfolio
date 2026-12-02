@@ -113,5 +113,5 @@ export const ditherBuffer = (
 // has to be decoded just to be dithered down to 120px.
 export const optimizedSrc = (src: string, width = 640) =>
   src.startsWith("/")
-    ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=70`
+    ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`
     : src;

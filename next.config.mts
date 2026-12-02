@@ -25,6 +25,11 @@ const createConfig = async (): Promise<NextConfig> => {
     pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"],
     redirects: async () => [
       {
+        destination: "/projects/quota-bar",
+        permanent: true,
+        source: "/projects/claudemeter",
+      },
+      {
         destination: "/projects/pokerecomp",
         permanent: true,
         source: "/projects/gen2recomp",

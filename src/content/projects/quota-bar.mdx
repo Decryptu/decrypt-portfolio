@@ -1,0 +1,20 @@
+---
+title: Quota Bar
+description: A native macOS menu bar app that tracks Claude, Codex and Google Antigravity quotas, with weekly and five-hour views and reset times.
+date: "2026-11-24"
+repository: https://github.com/Decryptu/quota-bar
+stack: ["Swift", "SwiftUI", "macOS 14+"]
+tags: ["Native", "AI", "Open Source"]
+published: true
+icon: "Gauge"
+---
+
+Quota Bar shows how much of each AI provider's quota is left. The menu bar rings show weekly usage at a glance. Click them to switch between weekly and five-hour limits and see when each limit resets.
+
+![Quota Bar showing weekly quota and reset times for Claude, Codex and Google Antigravity](/images/quota-bar-preview.webp)
+
+## Usage and resets
+
+Quota Bar reads usage through the CodexBar CLI using your existing provider sign-ins. For Claude and Codex, it shows available free limit resets and when the next one expires. Spending a reset requires confirmation.
+
+Optional quota warm-up sends a short prompt to start an idle five-hour window. The prompt counts toward your quota, and warm-up is off by default.

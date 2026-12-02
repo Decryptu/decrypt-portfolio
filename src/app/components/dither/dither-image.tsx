@@ -37,13 +37,13 @@ const STEPS: Step[] = [
   { cell: 3, levels: 4, mono: false },
   { cell: 2, levels: 6, mono: false },
 ];
-// "contain" is never passed in: `cover` boxes switch to it on their own when
-// the image would crop badly (see `chooseFit`).
 type Fit = "cover" | "fill" | "contain";
 
 interface Framing {
   fit: Fit;
-  /** Inset around a contained image, as a fraction of the box height. */
+  /** Maximum size in CSS pixels for a low-resolution source. */
+  maxSize?: { width: number; height: number };
+  /** Inset on each side, relative to the corresponding box dimension. */
   pad: number;
   /** Tiny sources (pixel art, app icons) are scaled without smoothing. */
   pixelated: boolean;
@@ -63,8 +63,13 @@ const chooseFit = (
   }
   const tiny = w <= 320;
   const mismatched = ratio < boxRatio * 0.75 || ratio > boxRatio * 1.6;
-  if (tiny || mismatched) {
-    return { fit: "contain", pad: tiny ? 0.2 : 0.08, pixelated: w <= 160 };
+  if (tiny || mismatched || requested === "contain") {
+    return {
+      fit: "contain",
+      maxSize: tiny ? { width: w, height: img.naturalHeight } : undefined,
+      pad: tiny ? 0.2 : 0.08,
+      pixelated: w <= 160,
+    };
   }
   return { fit: "cover", pad: 0, pixelated: false };
 };
@@ -85,7 +90,8 @@ const drawSource = (
   cw: number,
   ch: number,
   framing: Framing,
-  position: number
+  position: number,
+  cell: number
 ) => {
   ctx.imageSmoothingEnabled = !framing.pixelated;
   ctx.imageSmoothingQuality = "high";
@@ -96,10 +102,12 @@ const drawSource = (
   if (framing.fit === "contain") {
     ctx.fillStyle = "#09090b";
     ctx.fillRect(0, 0, cw, ch);
-    const inset = ch * framing.pad;
-    const iw = cw - inset * 2;
-    const ih = ch - inset * 2;
-    const scale = Math.min(iw / img.naturalWidth, ih / img.naturalHeight);
+    const available = 1 - framing.pad * 2;
+    const scale = Math.min(
+      (cw * available) / img.naturalWidth,
+      (ch * available) / img.naturalHeight,
+      framing.maxSize ? 1 / cell : Number.POSITIVE_INFINITY
+    );
     const dw = img.naturalWidth * scale;
     const dh = img.naturalHeight * scale;
     ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
@@ -133,7 +141,7 @@ const renderStep = (
   if (!ctx) {
     return;
   }
-  drawSource(ctx, img, cw, ch, framing, position);
+  drawSource(ctx, img, cw, ch, framing, position, step.cell);
   const data = ctx.getImageData(0, 0, cw, ch);
   ditherBuffer(data.data, cw, ch, step);
   ctx.putImageData(data, 0, 0);
@@ -187,13 +195,11 @@ export const DitherImage = ({
 }: Props) => {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const sourceRef = useRef<HTMLImageElement | null>(null);
   const [framing, setFraming] = useState<Framing>({
     fit,
     pad: 0,
     pixelated: false,
   });
-  const [boxHeight, setBoxHeight] = useState(0);
   const [resolved, setResolved] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const inView = useInView(boxRef, { once: true, rootMargin: "-10% 0px" });
@@ -202,7 +208,7 @@ export const DitherImage = ({
 
   // In `fill` mode the box takes the image's own aspect ratio, which is only
   // known once it has loaded.
-  const ready = inView && (fit === "cover" || imgLoaded);
+  const ready = inView && (fit !== "fill" || imgLoaded);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: replayKey is a trigger.
   useEffect(() => {
@@ -214,7 +220,8 @@ export const DitherImage = ({
     if (!(box && canvas)) {
       return;
     }
-    if (prefersReducedMotion()) {
+    const reducedMotion = prefersReducedMotion();
+    if (reducedMotion && fit === "fill") {
       setResolved(true);
       progressRef.current?.(1);
       return;
@@ -223,19 +230,28 @@ export const DitherImage = ({
     let timer = 0;
     setResolved(false);
     const run = async () => {
+      let img: HTMLImageElement;
       try {
-        sourceRef.current ??= await loadImage(optimizedSrc(src));
+        img = await loadImage(optimizedSrc(src));
       } catch {
+        if (!cancelled) {
+          setResolved(true);
+          progressRef.current?.(1);
+        }
+        return;
+      }
+      if (cancelled) {
+        return;
+      }
+      const rect = box.getBoundingClientRect();
+      const frame = chooseFit(img, rect.width / Math.max(1, rect.height), fit);
+      setFraming(frame);
+      if (reducedMotion) {
         setResolved(true);
         progressRef.current?.(1);
         return;
       }
-      const img = sourceRef.current;
       const light = lightScheme(adaptive);
-      const rect = box.getBoundingClientRect();
-      const frame = chooseFit(img, rect.width / Math.max(1, rect.height), fit);
-      setFraming(frame);
-      setBoxHeight(rect.height);
       let i = 0;
       const next = () => {
         if (cancelled) {
@@ -271,6 +287,7 @@ export const DitherImage = ({
   }, [ready, src, fit, position, stepMs, replayKey, adaptive]);
 
   const showImage = resolved && imgLoaded;
+  const containedSize = `${100 - framing.pad * 200}%`;
 
   return (
     <div
@@ -288,7 +305,7 @@ export const DitherImage = ({
           framing.fit === "cover" &&
             "absolute inset-0 h-full w-full object-cover",
           framing.fit === "contain" &&
-            "absolute inset-0 h-full w-full object-contain",
+            "absolute inset-0 m-auto object-contain",
           framing.pixelated && "pixelated",
           "transition-opacity duration-300",
           showImage ? "opacity-100" : "opacity-0",
@@ -300,13 +317,16 @@ export const DitherImage = ({
         sizes={sizes}
         src={src}
         style={
-          fit === "fill"
-            ? undefined
-            : {
-                objectPosition: `50% ${position * 100}%`,
-                // Same inset the canvas used, so nothing jumps at hand-off.
-                padding: `${framing.pad * boxHeight}px`,
+          framing.fit === "contain"
+            ? {
+                height: containedSize,
+                maxHeight: framing.maxSize?.height,
+                maxWidth: framing.maxSize?.width,
+                width: containedSize,
               }
+            : fit === "cover"
+              ? { objectPosition: `50% ${position * 100}%` }
+              : undefined
         }
         width={width}
       />
