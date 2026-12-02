@@ -22,6 +22,20 @@ const createConfig = async (): Promise<NextConfig> => {
     experimental: {
       mdxRs: true,
     },
+    // Vercel bills one transformation per unique (src, width, quality, format)
+    // cache miss, so keep that matrix small and the cache long-lived.
+    images: {
+      // Source images are already webp; one output format only.
+      formats: ["image/webp"],
+      // Local images are fingerprinted by path and rarely change: cache 31 days
+      // instead of the 4h default so transforms aren't re-billed on expiry.
+      minimumCacheTTL: 2_678_400,
+      // Default is 8 device + 7 image widths (15 variants per image).
+      // 640 must stay: lib/dither.ts requests it for the canvas source.
+      deviceSizes: [640, 1080, 1920],
+      imageSizes: [32, 64, 256],
+      qualities: [75],
+    },
     pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"],
     redirects: async () => [
       {
