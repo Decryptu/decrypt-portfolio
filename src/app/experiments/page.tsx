@@ -22,7 +22,7 @@ export default async function ExperimentsPage() {
     );
 
   return (
-    <div className="relative pb-16">
+    <div className="relative pb-32">
       <div className="mx-auto max-w-7xl space-y-8 p-6 md:space-y-16 md:pt-12 lg:px-8 lg:pt-16">
         <div className="mx-auto max-w-2xl lg:mx-0">
           <h2 className="text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">

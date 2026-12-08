@@ -45,7 +45,7 @@ export default async function PostPage({ params }: Props) {
       <Header experiment={experiment} views={0} />
 
       <div className="bg-zinc-50 dark:bg-zinc-950">
-        <article className="prose prose-zinc dark:prose-invert prose-quoteless mx-auto max-w-4xl px-4 py-12">
+        <article className="prose prose-zinc dark:prose-invert prose-quoteless mx-auto max-w-4xl px-4 pt-12 pb-32">
           <ExperimentMdx code={experiment.body} />
         </article>
       </div>

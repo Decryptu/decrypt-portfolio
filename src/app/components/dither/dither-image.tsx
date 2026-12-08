@@ -38,6 +38,8 @@ const STEPS: Step[] = [
   { cell: 2, levels: 6, mono: false },
 ];
 type Fit = "cover" | "fill" | "contain";
+/** `crop` is `cover` without the fallback to `contain` for odd ratios. */
+type RequestedFit = Fit | "crop";
 
 interface Framing {
   fit: Fit;
@@ -54,7 +56,7 @@ interface Framing {
 const chooseFit = (
   img: HTMLImageElement,
   boxRatio: number,
-  requested: Fit
+  requested: RequestedFit
 ): Framing => {
   const w = img.naturalWidth;
   const ratio = w / img.naturalHeight;
@@ -62,7 +64,8 @@ const chooseFit = (
     return { fit: "fill", pad: 0, pixelated: false };
   }
   const tiny = w <= 320;
-  const mismatched = ratio < boxRatio * 0.75 || ratio > boxRatio * 1.6;
+  const mismatched =
+    requested !== "crop" && (ratio < boxRatio * 0.75 || ratio > boxRatio * 1.6);
   if (tiny || mismatched || requested === "contain") {
     return {
       fit: "contain",
@@ -161,7 +164,7 @@ interface Props {
   alt: string;
   className?: string;
   /** Image box styling (aspect ratio, rounding) for the `cover` fit. */
-  fit?: Fit;
+  fit?: RequestedFit;
   height?: number;
   imgClassName?: string;
   onProgress?: (progress: number) => void;
@@ -196,7 +199,7 @@ export const DitherImage = ({
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [framing, setFraming] = useState<Framing>({
-    fit,
+    fit: fit === "crop" ? "cover" : fit,
     pad: 0,
     pixelated: false,
   });
@@ -289,6 +292,18 @@ export const DitherImage = ({
   const showImage = resolved && imgLoaded;
   const containedSize = `${100 - framing.pad * 200}%`;
 
+  let imageStyle: React.CSSProperties | undefined;
+  if (framing.fit === "contain") {
+    imageStyle = {
+      height: containedSize,
+      maxHeight: framing.maxSize?.height,
+      maxWidth: framing.maxSize?.width,
+      width: containedSize,
+    };
+  } else if (fit === "cover" || fit === "crop") {
+    imageStyle = { objectPosition: `50% ${position * 100}%` };
+  }
+
   return (
     <div
       className={clsx(
@@ -304,8 +319,7 @@ export const DitherImage = ({
           fit === "fill" && "block h-auto w-full",
           framing.fit === "cover" &&
             "absolute inset-0 h-full w-full object-cover",
-          framing.fit === "contain" &&
-            "absolute inset-0 m-auto object-contain",
+          framing.fit === "contain" && "absolute inset-0 m-auto object-contain",
           framing.pixelated && "pixelated",
           "transition-opacity duration-300",
           showImage ? "opacity-100" : "opacity-0",
@@ -316,18 +330,7 @@ export const DitherImage = ({
         priority={priority}
         sizes={sizes}
         src={src}
-        style={
-          framing.fit === "contain"
-            ? {
-                height: containedSize,
-                maxHeight: framing.maxSize?.height,
-                maxWidth: framing.maxSize?.width,
-                width: containedSize,
-              }
-            : fit === "cover"
-              ? { objectPosition: `50% ${position * 100}%` }
-              : undefined
-        }
+        style={imageStyle}
         width={width}
       />
       <canvas

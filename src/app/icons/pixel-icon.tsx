@@ -2,6 +2,7 @@ import { ArrowDown } from "pixelarticons/react/ArrowDown.js";
 import { ArrowLeft } from "pixelarticons/react/ArrowLeft.js";
 import { ArrowRight } from "pixelarticons/react/ArrowRight.js";
 import { Briefcase } from "pixelarticons/react/Briefcase.js";
+import { Card } from "pixelarticons/react/Card.js";
 import { Check } from "pixelarticons/react/Check.js";
 import { Clapperboard } from "pixelarticons/react/Clapperboard.js";
 import { Close } from "pixelarticons/react/Close.js";
@@ -64,6 +65,7 @@ const library = {
   "arrow-left": ArrowLeft,
   "arrow-right": ArrowRight,
   briefcase: Briefcase,
+  card: Card,
   check: Check,
   clapperboard: Clapperboard,
   close: Close,

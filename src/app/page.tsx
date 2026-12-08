@@ -25,12 +25,17 @@ const current = [
 ] as const;
 
 const founded = [
+  { href: "/projects/kytelis", label: "Kytelis" },
+  { href: "/projects/cardmarketcap", label: "CardMarketCap" },
   { href: "/projects/ipotracker", label: "IPO Tracker" },
   { href: "/projects/pokerestore", label: "PokéRestore" },
   { href: "/projects/lutincognito", label: "Lutincognito" },
   { href: "/projects/pokerecomp", label: "PokeRecomp" },
   { href: "/projects/pokeldn", label: "PokeLDN" },
 ] as const;
+
+// Featured in the large tile of "Products I run"; the rest fill around it.
+const featuredProduct = "pokeldn";
 
 const listSeparator = (index: number, length: number) => {
   if (index === 0) {
@@ -84,6 +89,10 @@ export default function Home() {
   const own = founded
     .map((item) => pick(slugOf(item.href)))
     .filter((p): p is WorkCardProject => p !== null);
+  const ownLead = own.find((p) => p.slugAsParams === featuredProduct);
+  // The featured card fills the first column across both rows; the other six
+  // sit three by three beside it.
+  const ownOthers = own.filter((p) => p !== ownLead);
 
   return (
     <div className="w-full overflow-hidden pb-32">
@@ -104,7 +113,7 @@ export default function Home() {
             from design, so it looks right too.
           </p>
 
-          <div className="text-sm leading-6 text-zinc-500">
+          <div className="text-sm leading-6 text-balance text-zinc-500">
             <p>
               Currently{" "}
               {current.map((item, index) => (
@@ -124,7 +133,10 @@ export default function Home() {
               {founded.map((item, index) => (
                 <span key={item.href}>
                   {listSeparator(index, founded.length)}
-                  <Link className={linkClassName} href={item.href}>
+                  <Link
+                    className={`${linkClassName} whitespace-nowrap`}
+                    href={item.href}
+                  >
                     {item.label}
                   </Link>
                 </span>
@@ -192,8 +204,15 @@ export default function Home() {
 
       <section className="mx-auto max-w-7xl px-6 pt-24 lg:px-8">
         <SectionHeading index="02" title="Products I run" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {own.map((project) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {ownLead ? (
+            <WorkCard
+              className="sm:col-span-2 lg:col-span-1 lg:row-span-2"
+              project={ownLead}
+              variant="tall"
+            />
+          ) : null}
+          {ownOthers.map((project) => (
             <WorkCard
               key={project.slugAsParams}
               project={project}

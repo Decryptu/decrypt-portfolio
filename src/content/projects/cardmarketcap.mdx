@@ -1,0 +1,54 @@
+---
+title: CardMarketCap
+description: A Pokémon card price platform covering 20,000+ cards across five catalog languages. I built the ingestion workers, a paid API with hashed keys and tiered rate limits, Google sign-in and Stripe billing, and run it in Docker on my own VPS.
+date: "2026-12-07"
+url: https://cardmarketcap.app
+stack: ["Node.js", "SQLite", "Docker", "nginx", "Stripe", "Google OAuth", "Resend", "Sharp"]
+tags: ["Product", "Backend", "Infra", "Security", "Frontend", "UI/UX"]
+published: true
+icon: "CreditCard"
+---
+
+CardMarketCap prices Pokémon singles the way CoinMarketCap prices tokens. Cardmarket, TCGplayer, CardTrader and TCG Plein all quote the same card differently and in different currencies, so I match every printing across them, keep the original quotes, and publish one daily estimate with its full history. On top of that sit set market caps, a 0 to 100 market index, a portfolio tracker, price alerts and a public API.
+
+![CardMarketCap market overview with top movers and card rankings](/images/cardmarketcap-home.webp)
+
+## Ingestion
+
+The hard part is the data, not the pages. Every source has its own IDs, quotas and failure modes.
+
+- **One worker, one lock**: a serial scheduler runs every job (catalog discovery, prices, ECB exchange rates, listings, artwork, the index) behind an atomic ingestion lock. Jobs that lose the race defer quietly instead of overlapping.
+- **Five catalogs**: English, Japanese, Korean, Simplified and Traditional Chinese, each mapped to marketplace product IDs, with reviewed overrides where two sources disagree about which printing is which.
+- **Polite to upstreams**: `Retry-After` pauses survive restarts, repeated 5xx responses defer a single record instead of failing the whole run, and the Cardmarket offer feed stays under 80 requests a day on a free 100-a-day plan.
+- **Clean history**: glitched trend prices are sanitised at sync, estimate and history time. Past prices were backfilled from public archives with resumable, idempotent imports.
+- **Estimated volume**: there is no public sales feed, so the worker infers units sold from drops in listing counts and labels it as an estimate.
+
+![Charizard card page with price history and per-marketplace quotes](/images/cardmarketcap-card.webp)
+
+## Paid API
+
+The same data is sold as a REST API. Keys, plans and billing all live in the app, with no third-party auth or API gateway.
+
+- **API keys** are shown once and stored only as hashes, with a prefix and last four digits kept for display. Revocation is immediate.
+- **Tiered rate limits** per minute and per day, with `X-RateLimit-*` headers, `429` and `Retry-After`. Client IPs are taken from the trusted proxy only, after I closed a header-spoofing hole that let callers reset their own limit.
+- **Google OAuth** with a random `state`, HMAC-signed sessions compared in constant time, and `HttpOnly`, `SameSite` cookies.
+- **Stripe subscriptions** for Pro and API plans, with webhook signatures and timestamps verified by hand before any entitlement changes.
+- **Price alerts** evaluated by the worker and sent through Resend.
+
+![CardMarketCap API documentation with tiers and rate limits](/images/cardmarketcap-api.webp)
+
+## Running it
+
+- **Docker Compose**: a `web` and a `worker` service share one data volume. The web container only binds to loopback, behind host nginx with HTTPS, and has a health check. Only the worker receives marketplace tokens.
+- **Monitoring that means something**: `/api/health` checks the database, and `/api/v1/status` returns `503` when a feed is stale, a job has failed or exchange rates are overdue, with per-job timestamps and coverage counts.
+- **Backups that are tested**: the backup script takes an online SQLite snapshot, runs integrity and foreign-key checks, and publishes it atomically. Restores go into a separate Compose project that refuses to overwrite an existing database, so a restore drill never touches production.
+- **Fast by default**: SQLite in WAL mode, precomputed trends, layered response caching and Open Graph images rendered on demand with Sharp.
+- **A strict CSP** on every response.
+
+## Product
+
+The market index is a rolling 30-day breadth score over a fixed cohort of English singles: above 50, more cards are rising than falling. The methodology is versioned and the index can be rebuilt from the database and published atomically.
+
+![CardMarketCap market index history and coverage](/images/cardmarketcap-index.webp)
+
+Card pages put the site estimate next to each marketplace's own series, so a single outlier quote can never pass for the market price. I designed the interface too, from the dithered pixel art to the rankings tables.

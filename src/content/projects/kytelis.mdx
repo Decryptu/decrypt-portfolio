@@ -1,0 +1,59 @@
+---
+title: Kytelis
+description: A non-custodial yield optimizer that moves stablecoins and ETH between 43 lending markets on six chains. I designed the on-chain permission model, the deterministic allocation engine, an isolated HSM-backed signer and the product, and took it through an external security audit to a capped mainnet beta.
+date: "2026-12-03"
+url: https://kytelis.com
+stack: ["TypeScript", "Bun", "Hono", "Next.js", "Cloudflare Workers", "PostgreSQL", "Safe", "ERC-4337", "Turnkey", "viem"]
+tags: ["Product", "Backend", "Infra", "Security", "Frontend", "UI/UX"]
+published: true
+icon: "Shield"
+---
+
+Kytelis puts idle USDC, USDT or ETH to work. Each user gets their own Safe smart account, picks a risk limit, and the engine keeps their money in the best lending market under that limit across Aave, Compound, Morpho, Fluid and Spark on Ethereum, Base, Arbitrum, Optimism, Polygon and Avalanche.
+
+The product question was simple: how do you let software move someone's money around the clock without ever being able to take it? Everything else follows from that answer.
+
+![Kytelis homepage](/images/kytelis-home.webp)
+
+## Non-custodial by construction
+
+- **The user owns the Safe.** Their wallet is its only owner. They can withdraw or revoke Kytelis at any time without asking us.
+- **A session policy that only recognises allowed calls.** Kytelis acts through a scoped session key. A call is refused unless it matches one of a handful of templates (supply, withdraw, approve a whitelisted market, take the fee). There is no template that sends funds to an arbitrary address, so theft cannot even be expressed.
+- **Enforced on-chain, not just in my code.** On testnet I drove a real Safe with a session key and tried to withdraw to an attacker, transfer to an attacker and approve an attacker. The chain rejected all three during user-operation validation, before execution.
+- **A capped fee.** The only destination outside the Safe is the treasury, limited to 10% of yield above the position's high-water mark. At or below the mark, a fee call cannot be signed at all.
+- **Reviewed modules only.** The Safe modules ship with no third-party registry attestation, so Kytelis runs its own ERC-7484 attester. A Safe installs only modules I have reviewed and vouched for, verified on all six mainnets.
+
+## Isolated signing
+
+The signer is the only component that holds key material, and it trusts nothing.
+
+- Keys live in **Turnkey's hardware enclaves**, never on a server or in a Worker secret.
+- The signer runs as its **own Cloudflare Worker with no public route**, reachable only through a service binding.
+- It re-checks every request against **its own copy of the whitelist and its own on-chain read** of the user's Safe, then signs the digest it derived from the calls it validated, never one it was handed.
+- Session keys are derived **per user**, so a leaked key affects one person and stays bound by the policy.
+
+## A deterministic engine
+
+The marketing says AI. The decision path is pure maths, and no language model ever moves money.
+
+- **Two data tiers**: DefiLlama ranks markets but can never trigger a move. Only fresh, uncached on-chain reads, batched into one multicall per chain, can.
+- **Eight hard gates** remove a market before scoring: unaudited, recently exploited, upgradeable without a timelock, an admin key that can seize funds, depegged, too small, too illiquid to exit, stale data.
+- **Twelve risk sub-scores** combine into a 0 to 100 score. Native yield is projected, incentive yield is discounted and shown separately, and anything beaten on both risk and yield is dropped.
+- **Every decision is reproducible.** Records store the exact input. A command re-runs the pure engine and fails unless the decision matches byte for byte.
+
+![Kytelis allocation with the risk and yield frontier](/images/kytelis-allocate.webp)
+
+## Shipping it safely
+
+- **External security audit**: 14 findings across three review rounds, 13 closed in code and one mitigated with a documented cap. Every fix landed at an enforcement point, not in documentation.
+- **Rehearsed on testnet first**: full rebalances, an on-chain revert and its recovery, interrupted withdrawals, protective exits and owner exits all have transaction receipts.
+- **Invite-only mainnet beta** with per-wallet and global deposit caps, checked before a funding address is even shown.
+- **Operational controls**: a kill switch pulls a protocol out of eligibility and triggers a protective exit, but can never block a user's own withdrawal.
+- **Managed, minimal infrastructure**: web, API and signer on Cloudflare Workers, PostgreSQL through Hyperdrive, scheduled monitor ticks, a production heartbeat that checks feed freshness, and restore-tested backups.
+- **A zero-warning gate**: Biome, Ultracite and TypeScript 7 must report zero diagnostics, and around 200 tests run in CI.
+
+![Kytelis risk and yield methodology page](/images/kytelis-docs.webp)
+
+## Product and design
+
+I designed the interface as well: a warm pixel-art identity, an onboarding that costs one API request end to end, an interactive risk and yield chart, and a portfolio view with a one-click revoke. The methodology page explains in plain words exactly what the engine and the on-chain policy will and will not do.
