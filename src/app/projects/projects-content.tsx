@@ -100,18 +100,12 @@ export const ProjectsContent: React.FC<Props> = ({
         <>
           <Divider count={filteredSorted.length} label="Archive" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {[0, 1, 2].map((column) => (
-              <div className="flex flex-col gap-4" key={column}>
-                {filteredSorted
-                  .filter((_, i) => i % 3 === column)
-                  .map((project) => (
-                    <WorkCard
-                      key={project.slugAsParams}
-                      project={project}
-                      showTags
-                    />
-                  ))}
-              </div>
+            {filteredSorted.map((project) => (
+              <WorkCard
+                key={project.slugAsParams}
+                project={project}
+                showTags
+              />
             ))}
           </div>
         </>
