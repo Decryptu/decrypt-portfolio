@@ -16,7 +16,6 @@ const tagOrder = [
   "Branding",
   "Content",
   "Print",
-  "NFT",
 ] as const;
 
 export const sortTags = (tags: Iterable<string>): string[] =>
@@ -44,7 +43,6 @@ export const tagLabels: Record<string, string> = {
   Game: "Game Development",
   Infra: "Infrastructure",
   Mobile: "Mobile App",
-  NFT: "NFT Art",
   Native: "Native App",
   Print: "Print Design",
   Product: "Product Engineering",
