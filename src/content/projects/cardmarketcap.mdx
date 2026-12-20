@@ -35,8 +35,6 @@ The same data is sold as a REST API. Keys, plans and billing all live in the app
 - **Stripe subscriptions** for Pro and API plans, with webhook signatures and timestamps verified by hand before any entitlement changes.
 - **Price alerts** evaluated by the worker and sent through Resend.
 
-![CardMarketCap API documentation with tiers and rate limits](/images/cardmarketcap-api.webp)
-
 ## Running it
 
 - **Docker Compose**: a `web` and a `worker` service share one data volume. The web container only binds to loopback, behind host nginx with HTTPS, and has a health check. Only the worker receives marketplace tokens.
@@ -52,3 +50,5 @@ The market index is a rolling 30-day breadth score over a fixed cohort of Englis
 ![CardMarketCap market index history and coverage](/images/cardmarketcap-index.webp)
 
 Card pages put the site estimate next to each marketplace's own series, so a single outlier quote can never pass for the market price. I designed the interface too, from the dithered pixel art to the rankings tables.
+
+![Pokémon expansions ranked by set market cap, with top cards and recent releases](/images/cardmarketcap-expansions.webp)
