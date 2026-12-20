@@ -28,8 +28,6 @@ interface Props {
   variant?: "feature" | "default" | "compact" | "tall";
 }
 
-const fileName = (src?: string) => src?.split("/").pop() ?? "untitled.webp";
-
 type Variant = NonNullable<Props["variant"]>;
 
 const compactSizes = "(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw";
@@ -93,8 +91,7 @@ const styles: Record<
 
 /**
  * A project as a file being "received": the cover resolves through the
- * dither steps while the meta row counts up, then settles into the date and
- * view count once it is complete.
+ * dither steps while the meta row counts up, then shows the view count.
  */
 export const WorkCard = ({
   project,
@@ -104,11 +101,11 @@ export const WorkCard = ({
 }: Props) => {
   const [progress, setProgress] = useState(0);
   const done = progress >= 1;
-  const year = project.date ? new Date(project.date).getFullYear() : null;
+  const year = project.date ? new Date(project.date).getUTCFullYear() : null;
   const style = styles[variant];
 
   return (
-    <Card className={clsx("h-full", className)}>
+    <Card className={className}>
       <Link
         className="@container flex h-full flex-col focus-visible:outline-none"
         href={`/projects/${project.slugAsParams}`}
@@ -132,9 +129,7 @@ export const WorkCard = ({
 
           <div className="px-4 pt-3">
             <div className="flex items-center justify-between gap-3 font-mono text-[11px] text-zinc-500">
-              <span className="hidden truncate text-zinc-400 @[16rem]:block">
-                {fileName(project.cover)}
-              </span>
+              <span className="text-zinc-400">{year ?? "soon"}</span>
               <span className="ml-auto flex shrink-0 items-center gap-1.5 tabular-nums">
                 {done ? (
                   <>
@@ -143,7 +138,6 @@ export const WorkCard = ({
                       name="check"
                       size={12}
                     />
-                    {year ?? "soon"}
                     <span className="text-zinc-700">·</span>
                     <PixelIcon name="eye" size={12} />
                     <ViewCount slug={project.slugAsParams} type="projects" />

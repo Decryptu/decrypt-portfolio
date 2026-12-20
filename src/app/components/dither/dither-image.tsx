@@ -192,7 +192,7 @@ export const DitherImage = ({
   priority = false,
   replayKey = 0,
   sizes = "(min-width: 1024px) 50vw, 100vw",
-  stepMs = 95,
+  stepMs = 47.5,
   width = 1600,
   height = 1000,
 }: Props) => {
@@ -321,7 +321,7 @@ export const DitherImage = ({
             "absolute inset-0 h-full w-full object-cover",
           framing.fit === "contain" && "absolute inset-0 m-auto object-contain",
           framing.pixelated && "pixelated",
-          "transition-opacity duration-300",
+          "transition-opacity duration-150",
           showImage ? "opacity-100" : "opacity-0",
           imgClassName
         )}
@@ -339,7 +339,7 @@ export const DitherImage = ({
           showImage ? "opacity-0" : "opacity-100"
         )}
         ref={canvasRef}
-        style={{ transition: "opacity 160ms steps(4)" }}
+        style={{ transition: "opacity 80ms steps(4)" }}
       />
     </div>
   );

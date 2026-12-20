@@ -188,10 +188,19 @@ const useMDXComponent = (code: string) => {
 interface MDXProps {
   code: string;
   components?: Record<string, ComponentType>;
+  ditherImages?: boolean;
 }
 
 // MDXContent component
-export const Mdx = ({ code, components }: MDXProps) => {
+export const Mdx = ({ code, components, ditherImages = true }: MDXProps) => {
   const Component = useMDXComponent(code);
-  return <Component components={{ ...sharedComponents, ...components }} />;
+  const imageComponents = ditherImages
+    ? sharedComponents
+    : {
+        ...sharedComponents,
+        img: ({ alt, src }: { alt?: string; src?: string }) => (
+          <ClickableImage alt={alt} dither={false} src={src || ""} />
+        ),
+      };
+  return <Component components={{ ...imageComponents, ...components }} />;
 };

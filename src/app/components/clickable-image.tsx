@@ -9,12 +9,14 @@ import { DitherImage } from "./dither/dither-image";
 
 interface ClickableImageProps {
   alt?: string;
+  dither?: boolean;
   src: string;
 }
 
 const ClickableImage: React.FC<ClickableImageProps> = ({
   src,
   alt = "image",
+  dither = true,
 }) => {
   const [show, setShow] = useState(false);
 
@@ -81,17 +83,28 @@ const ClickableImage: React.FC<ClickableImageProps> = ({
         onClick={() => setShow(true)}
         type="button"
       >
-        <DitherImage
-          adaptive
-          alt={alt}
-          fit="fill"
-          height={900}
-          imgClassName="!m-0"
-          sizes="(min-width: 768px) 896px, 100vw"
-          src={src}
-          stepMs={38}
-          width={1200}
-        />
+        {dither ? (
+          <DitherImage
+            adaptive
+            alt={alt}
+            fit="fill"
+            height={900}
+            imgClassName="!m-0 duration-75!"
+            sizes="(min-width: 768px) 896px, 100vw"
+            src={src}
+            stepMs={8}
+            width={1200}
+          />
+        ) : (
+          <Image
+            alt={alt}
+            className="m-0 block h-auto w-full"
+            height={900}
+            sizes="(min-width: 768px) 896px, 100vw"
+            src={src}
+            width={1200}
+          />
+        )}
       </button>
       {lightbox}
     </>

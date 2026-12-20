@@ -66,7 +66,7 @@ export default async function PostPage({ params }: Props) {
       <div className="bg-zinc-50 dark:bg-zinc-950">
         <div className="mx-auto flex max-w-6xl gap-8 px-4 pt-12 pb-32">
           <article className="prose prose-zinc dark:prose-invert prose-quoteless max-w-4xl min-w-0 flex-1">
-            <Mdx code={project.body} />
+            <Mdx code={project.body} ditherImages={false} />
           </article>
           <aside className="hidden w-56 shrink-0 lg:block">
             <div className="sticky top-24">
