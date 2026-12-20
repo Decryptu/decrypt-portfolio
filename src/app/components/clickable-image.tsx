@@ -79,7 +79,7 @@ const ClickableImage: React.FC<ClickableImageProps> = ({
     <>
       <button
         aria-label={`Open image preview: ${alt}`}
-        className="not-prose block cursor-zoom-in overflow-hidden rounded-md border border-zinc-200 p-0 leading-none dark:border-zinc-800"
+        className={`not-prose block cursor-zoom-in overflow-hidden rounded-md border border-zinc-200 p-0 leading-none dark:border-zinc-800${dither ? "" : " mx-auto"}`}
         onClick={() => setShow(true)}
         type="button"
       >

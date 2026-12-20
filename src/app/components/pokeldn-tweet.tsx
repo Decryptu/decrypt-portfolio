@@ -98,14 +98,8 @@ const tweet = {
 
 export function PokeldnTweet() {
   return (
-    <figure className="not-prose my-8 w-full max-w-[430px]">
+    <div className="not-prose mx-auto my-8 w-full max-w-[430px]">
       <EmbeddedTweet tweet={tweet} />
-      <figcaption className="px-1 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
-        627,134 views · 11,338 likes · 780 reposts
-        <span className="block">
-          Engagement as of <time dateTime="2026-12-20">December 20, 2026</time>
-        </span>
-      </figcaption>
-    </figure>
+    </div>
   );
 }
