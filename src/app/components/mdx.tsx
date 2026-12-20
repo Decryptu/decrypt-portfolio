@@ -14,6 +14,7 @@ import { createElement } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import ClickableImage from "./clickable-image";
 import CodeBlock from "./code-block";
+import { PokeldnTweet } from "./pokeldn-tweet";
 
 interface ComponentProps extends HTMLAttributes<HTMLElement> {
   className?: string;
@@ -86,6 +87,7 @@ const sharedComponents = {
     />
   ),
   Callout,
+  PokeldnTweet,
   code: ({ className, ...props }: ComponentProps) => (
     <code
       className={clsx(
