@@ -16,12 +16,12 @@ export const metadata: Metadata = {
 
 const current = [
   { href: "/projects/oak", label: "OAK Research", role: "CTO" },
+  { href: "/projects/defillama", label: "DefiLlama", role: "product & design" },
   {
     href: "/projects/cryptoast",
     label: "Cryptoast",
     role: "app backend & infra",
   },
-  { href: "/projects/defillama", label: "DefiLlama", role: "product & design" },
 ] as const;
 
 const founded = [
