@@ -15,6 +15,12 @@ interface Props {
   /** CSS variable holding the font family, e.g. "--font-calsans". */
   fontVar: string;
   fontWeight?: number;
+  /** Gap between the icon and text, as a fraction of fontSize. */
+  iconGap?: number;
+  /** Height of the icon relative to fontSize. */
+  iconScale?: number;
+  /** Optional transparent PNG rendered inline to the left of the text. */
+  iconSrc?: string;
   /** Largest font size in px; it shrinks to fit the container. */
   maxFontSize?: number;
   text: string;
@@ -23,11 +29,187 @@ interface Props {
 interface Raster {
   cell: number;
   ch: number;
+  colors: Uint8Array;
   coverage: Float32Array;
   cw: number;
 }
 
 const INTRO_MS = 1600;
+
+const loadImage = (src: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new window.Image();
+    img.decoding = "async";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+
+// Rasterise an icon into the shared cell-resolution coverage + color maps.
+// Dark linework drops to 0 so eyes, brows, and mouth stay crisp cutouts on the
+// dark canvas, while light fills map close to 1.0 to match the dithered type.
+const stampIconCoverage = (
+  coverage: Float32Array,
+  colors: Uint8Array,
+  cw: number,
+  ch: number,
+  icon: HTMLImageElement,
+  startX: number,
+  iconW: number,
+  iconH: number
+) => {
+  const iw = Math.max(1, Math.round(iconW));
+  const ih = Math.max(1, Math.round(iconH));
+  const off = document.createElement("canvas");
+  off.width = iw;
+  off.height = ih;
+  const ctx = off.getContext("2d", { willReadFrequently: true });
+  if (!ctx) {
+    return;
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(icon, 0, 0, iw, ih);
+  const src = ctx.getImageData(0, 0, iw, ih).data;
+  const ox = Math.round(startX);
+  const oy = Math.round((ch - ih) / 2 - ch * 0.02);
+
+  const yStart = Math.max(0, -oy);
+  const yEnd = Math.min(ih, ch - oy);
+  const xStart = Math.max(0, -ox);
+  const xEnd = Math.min(iw, cw - ox);
+
+  for (let y = yStart; y < yEnd; y++) {
+    const row = (oy + y) * cw + ox;
+    for (let x = xStart; x < xEnd; x++) {
+      const o = (y * iw + x) * 4;
+      const alpha = src[o + 3] / 255;
+      if (alpha <= 0) {
+        continue;
+      }
+      const r = src[o];
+      const g = src[o + 1];
+      const b = src[o + 2];
+      const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      const v = Math.max(0, Math.min(1, (lum - 0.32) / 0.48));
+      const c = alpha * v ** 0.75;
+      const idx = row + x;
+      if (c > coverage[idx]) {
+        coverage[idx] = c;
+        // Lift boundary pixels blended with dark outlines back to clean chroma.
+        const peak = Math.max(r, g, b, 1);
+        const boost = peak < 210 ? Math.min(1.5, 250 / peak) : 1;
+        const ci = idx * 3;
+        colors[ci] = Math.min(255, Math.round(r * boost));
+        colors[ci + 1] = Math.min(255, Math.round(g * boost));
+        colors[ci + 2] = Math.min(255, Math.round(b * boost));
+      }
+    }
+  }
+};
+
+const rasterizeLockup = ({
+  cw,
+  ch,
+  family,
+  fontPx,
+  fontWeight,
+  icon,
+  iconAspect,
+  iconGap,
+  iconScale,
+  text,
+}: {
+  ch: number;
+  cw: number;
+  family: string;
+  fontPx: number;
+  fontWeight: number;
+  icon: HTMLImageElement | null;
+  iconAspect: number;
+  iconGap: number;
+  iconScale: number;
+  text: string;
+}): { colors: Uint8Array; coverage: Float32Array } | null => {
+  const off = document.createElement("canvas");
+  off.width = cw;
+  off.height = ch;
+  const octx = off.getContext("2d", { willReadFrequently: true });
+  if (!octx) {
+    return null;
+  }
+  octx.fillStyle = "#fff";
+  octx.textBaseline = "middle";
+  octx.font = `${fontWeight} ${fontPx}px ${family}`;
+
+  let iconW = 0;
+  let iconH = 0;
+  let startX = 0;
+  if (icon && iconAspect > 0) {
+    iconH = fontPx * iconScale;
+    iconW = iconH * iconAspect;
+    const gap = fontPx * iconGap;
+    const textW = octx.measureText(text).width;
+    startX = (cw - (iconW + gap + textW)) / 2;
+    octx.textAlign = "left";
+    octx.fillText(text, startX + iconW + gap, ch / 2 + ch * 0.04);
+  } else {
+    octx.textAlign = "center";
+    octx.fillText(text, cw / 2, ch / 2 + ch * 0.04);
+  }
+
+  const src = octx.getImageData(0, 0, cw, ch).data;
+  const coverage = new Float32Array(cw * ch);
+  const colors = new Uint8Array(cw * ch * 3);
+  colors.fill(250);
+  for (let i = 0; i < coverage.length; i++) {
+    coverage[i] = src[i * 4 + 3] / 255;
+  }
+  if (icon && iconAspect > 0) {
+    stampIconCoverage(coverage, colors, cw, ch, icon, startX, iconW, iconH);
+  }
+  return { colors, coverage };
+};
+
+const getIconAspect = (icon: HTMLImageElement | null) =>
+  icon && icon.naturalHeight > 0 ? icon.naturalWidth / icon.naturalHeight : 0;
+
+const measureLayout = ({
+  family,
+  fontWeight,
+  iconAspect,
+  iconGap,
+  iconScale,
+  maxFontSize,
+  text,
+  width,
+}: {
+  family: string;
+  fontWeight: number;
+  iconAspect: number;
+  iconGap: number;
+  iconScale: number;
+  maxFontSize: number;
+  text: string;
+  width: number;
+}) => {
+  const probe = document.createElement("canvas").getContext("2d");
+  if (!probe) {
+    return null;
+  }
+  probe.font = `${fontWeight} 100px ${family}`;
+  const extraAt100 =
+    iconAspect > 0 ? 100 * (iconScale * iconAspect + iconGap) : 0;
+  const totalAt100 = probe.measureText(text).width + extraAt100;
+  const fontSize = Math.min(maxFontSize, (width * 0.92 * 100) / totalAt100);
+  const cell = Math.max(2, Math.round(fontSize / 40));
+  const cw = Math.ceil(width / cell);
+  const ch = Math.ceil(Math.ceil(fontSize * 1.1) / cell);
+  if (!(cw > 0 && ch > 0 && Number.isFinite(fontSize))) {
+    return null;
+  }
+  return { cell, ch, cw, fontSize };
+};
 
 /**
  * Display type rendered as a live 1-bit bitmap. The glyphs are rasterised
@@ -39,6 +221,9 @@ export const DitherText = ({
   text,
   fontVar,
   fontWeight = 600,
+  iconSrc,
+  iconScale = 0.86,
+  iconGap = 0.22,
   maxFontSize = 168,
   className,
 }: Props) => {
@@ -60,53 +245,58 @@ export const DitherText = ({
       return;
     }
     let cancelled = false;
+    const iconPromise = iconSrc
+      ? loadImage(iconSrc).catch(() => null)
+      : Promise.resolve(null);
 
     const build = async () => {
       const family = getComputedStyle(document.documentElement)
         .getPropertyValue(fontVar)
         .trim();
-      const width = wrap.clientWidth;
-      // Fit the word to the container, then pick a cell size that keeps
-      // roughly 40 cells of cap height: chunky but still legible.
-      const probe = document.createElement("canvas").getContext("2d");
-      if (!probe) {
-        return;
-      }
-      await document.fonts.load(`${fontWeight} 100px ${family}`);
+      const [, icon] = await Promise.all([
+        document.fonts.load(`${fontWeight} 100px ${family}`),
+        iconPromise,
+      ]);
       if (cancelled) {
         return;
       }
-      probe.font = `${fontWeight} 100px ${family}`;
-      const at100 = probe.measureText(text).width;
-      const fontSize = Math.min(maxFontSize, (width * 0.92 * 100) / at100);
-      const cell = Math.max(2, Math.round(fontSize / 40));
-      const h = Math.ceil(fontSize * 1.1);
-      const cw = Math.ceil(width / cell);
-      const ch = Math.ceil(h / cell);
-
-      // The wrapper can measure 0 wide (hidden tab, mid-navigation, first
-      // layout pass); a 0-sized canvas makes getImageData throw.
-      if (!(cw > 0 && ch > 0 && Number.isFinite(fontSize))) {
+      const iconAspect = getIconAspect(icon);
+      const layout = measureLayout({
+        family,
+        fontWeight,
+        iconAspect,
+        iconGap,
+        iconScale,
+        maxFontSize,
+        text,
+        width: wrap.clientWidth,
+      });
+      if (!layout) {
         return;
       }
-      const off = document.createElement("canvas");
-      off.width = cw;
-      off.height = ch;
-      const octx = off.getContext("2d", { willReadFrequently: true });
-      if (!octx) {
+      const { cell, ch, cw, fontSize } = layout;
+      const lockup = rasterizeLockup({
+        ch,
+        cw,
+        family,
+        fontPx: fontSize / cell,
+        fontWeight,
+        icon,
+        iconAspect,
+        iconGap,
+        iconScale,
+        text,
+      });
+      if (!lockup) {
         return;
       }
-      octx.fillStyle = "#fff";
-      octx.textAlign = "center";
-      octx.textBaseline = "middle";
-      octx.font = `${fontWeight} ${fontSize / cell}px ${family}`;
-      octx.fillText(text, cw / 2, ch / 2 + ch * 0.04);
-      const src = octx.getImageData(0, 0, cw, ch).data;
-      const coverage = new Float32Array(cw * ch);
-      for (let i = 0; i < coverage.length; i++) {
-        coverage[i] = src[i * 4 + 3] / 255;
-      }
-      raster.current = { cell, ch, coverage, cw };
+      raster.current = {
+        cell,
+        ch,
+        colors: lockup.colors,
+        coverage: lockup.coverage,
+        cw,
+      };
       image.current = new ImageData(cw, ch);
       canvas.width = cw;
       canvas.height = ch;
@@ -137,7 +327,7 @@ export const DitherText = ({
       observer.disconnect();
       window.removeEventListener("pointermove", onMove);
     };
-  }, [fontVar, fontWeight, maxFontSize, text]);
+  }, [fontVar, fontWeight, iconGap, iconScale, iconSrc, maxFontSize, text]);
 
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one inlined per-cell loop; splitting it costs a call per cell per frame.
   const frame = useCallback((time: number) => {
@@ -147,7 +337,7 @@ export const DitherText = ({
     if (!(r && img && ctx) || img.width !== r.cw) {
       return;
     }
-    const { cw, ch, coverage, cell } = r;
+    const { cw, ch, colors, coverage, cell } = r;
     const p = pointer.current;
     if (p.x < -1e3) {
       p.x = p.tx;
@@ -187,9 +377,10 @@ export const DitherText = ({
           const tone =
             c * (1.08 - (y / ch) * 0.62 + sheen + light * 0.5) * edge;
           if (th < tone) {
-            data[o] = 250;
-            data[o + 1] = 250;
-            data[o + 2] = 250;
+            const ci = i * 3;
+            data[o] = colors[ci];
+            data[o + 1] = colors[ci + 1];
+            data[o + 2] = colors[ci + 2];
             data[o + 3] = 255;
             continue;
           }

@@ -100,7 +100,11 @@ export default function Home() {
       <section className="relative flex min-h-[100svh] w-full flex-col items-center justify-center pt-16 pb-28">
         <DitherRule className="relative hidden md:block" />
         <h1 className="relative z-10 w-full max-w-6xl px-4 py-2">
-          <DitherText fontVar="--font-calsans" text="Decrypt" />
+          <DitherText
+            fontVar="--font-calsans"
+            iconSrc="/images/decrypt-head.png"
+            text="Decrypt"
+          />
         </h1>
         <DitherRule className="relative hidden md:block" />
 
