@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import type { CaptchaState } from "@/app/components/captcha";
+import { CaptchaField, useCaptcha } from "@/app/components/captcha";
 import { ArrowLeft, Check, Loader2 } from "@/app/icons/pixel-shims";
 import type { ContactInput } from "@/lib/contact-actions";
 import { submitContact } from "@/lib/contact-actions";
-import { getContactCaptcha } from "@/lib/spam-actions";
 
 interface Option {
   readonly description?: string;
@@ -160,15 +161,15 @@ export const DecisionTree: React.FC = () => {
   const [state, setState] = useState<State>(initial);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [captcha, setCaptcha] = useState<{
-    question: string;
-    token: string;
-  } | null>(null);
-  const [captchaAnswer, setCaptchaAnswer] = useState("");
 
-  useEffect(() => {
-    getContactCaptcha().then(setCaptcha);
-  }, []);
+  const currentStep = STEPS[state.step];
+  const isOptionStep = state.step < STEPS.length;
+  const isFreeTextStep = state.step === STEPS.length;
+  const isContactStep = state.step === STEPS.length + 1;
+
+  // Fetched on the last step only, so it cannot expire while the visitor is
+  // still answering the first ones.
+  const captcha = useCaptcha(isContactStep);
 
   const totalSteps = STEPS.length + 2;
   const progress = ((state.step + 1) / totalSteps) * 100;
@@ -207,7 +208,7 @@ export const DecisionTree: React.FC = () => {
   };
 
   const submit = async (): Promise<void> => {
-    if (!captcha) {
+    if (!captcha.captcha) {
       return;
     }
     setStatus("submitting");
@@ -228,27 +229,26 @@ export const DecisionTree: React.FC = () => {
       platformOther: state.answers.platform?.other,
     };
 
-    const result = await submitContact(payload, {
-      captchaAnswer,
-      captchaToken: captcha.token,
-      honeypot: state.honeypot,
-    });
-    if (result.ok) {
-      setStatus("success");
-    } else {
-      setStatus("error");
-      setErrorMessage(result.error);
-      if (result.captchaError) {
-        setCaptchaAnswer("");
-        getContactCaptcha().then(setCaptcha);
+    let error = "";
+    try {
+      const result = await submitContact(payload, {
+        captchaAnswer: captcha.answer,
+        captchaToken: captcha.captcha.token,
+        honeypot: state.honeypot,
+      });
+      if (result.ok) {
+        setStatus("success");
+        return;
       }
+      error = result.error;
+    } catch {
+      error =
+        "Your message could not be sent. Check your connection and try again.";
     }
+    setStatus("error");
+    setErrorMessage(error);
+    captcha.refresh();
   };
-
-  const currentStep = STEPS[state.step];
-  const isOptionStep = state.step < STEPS.length;
-  const isFreeTextStep = state.step === STEPS.length;
-  const isContactStep = state.step === STEPS.length + 1;
 
   const canAdvanceOption = (() => {
     if (!isOptionStep) {
@@ -267,8 +267,8 @@ export const DecisionTree: React.FC = () => {
   const canSubmit =
     state.contact.email.trim() !== "" &&
     EMAIL_REGEX.test(state.contact.email) &&
-    captchaAnswer.trim() !== "" &&
-    captcha !== null;
+    captcha.answer.trim() !== "" &&
+    captcha.captcha !== null;
 
   return (
     <section
@@ -276,7 +276,7 @@ export const DecisionTree: React.FC = () => {
       id="decision-tree"
     >
       <div className="mx-auto max-w-2xl text-center">
-        <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+        <h2 className="font-display text-3xl font-bold text-zinc-100 sm:text-4xl">
           Design your bot
         </h2>
         <p className="mt-4 text-zinc-400">
@@ -297,14 +297,12 @@ export const DecisionTree: React.FC = () => {
         <AnimatePresence initial={false} mode="wait">
           {renderBody({
             captcha,
-            captchaAnswer,
             currentStep,
             errorMessage,
             isFreeTextStep,
             isOptionStep,
             reset,
             setAnswer,
-            setCaptchaAnswer,
             setOther,
             setState,
             state,
@@ -320,6 +318,7 @@ export const DecisionTree: React.FC = () => {
                   ? "invisible"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
+              disabled={status === "submitting"}
               onClick={goBack}
               type="button"
             >
@@ -364,6 +363,7 @@ const Field: React.FC<FieldProps> = ({
     </span>
     <input
       className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
+      maxLength={type === "email" ? 254 : 300}
       onChange={(e) => onChange(e.target.value)}
       required={required}
       type={type}
@@ -405,15 +405,13 @@ const Recap: React.FC<RecapProps> = ({ answers }) => {
 };
 
 interface BodyArgs {
-  captcha: { question: string; token: string } | null;
-  captchaAnswer: string;
+  captcha: CaptchaState;
   currentStep: Step;
   errorMessage: string;
   isFreeTextStep: boolean;
   isOptionStep: boolean;
   reset: () => void;
   setAnswer: (id: string, value: string) => void;
-  setCaptchaAnswer: (value: string) => void;
   setOther: (id: string, other: string) => void;
   setState: React.Dispatch<React.SetStateAction<State>>;
   state: State;
@@ -473,6 +471,7 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
             const isSelected = ans?.value === opt.value;
             return (
               <button
+                aria-pressed={isSelected}
                 className={`rounded-xl border p-4 text-left transition-colors ${
                   isSelected
                     ? "border-zinc-200 bg-zinc-800/60"
@@ -499,6 +498,7 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
           <input
             aria-label="Tell us more"
             className="mt-4 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
+            maxLength={300}
             onChange={(e) => args.setOther(args.currentStep.id, e.target.value)}
             placeholder="Tell us more…"
             type="text"
@@ -525,7 +525,9 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
           Optional. Anything that will help me scope the project.
         </p>
         <textarea
+          aria-label="Project details"
           className="mt-6 h-40 w-full rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
+          maxLength={10_000}
           onChange={(e) =>
             args.setState((prev) => ({ ...prev, freeText: e.target.value }))
           }
@@ -597,25 +599,16 @@ const renderBody = (args: BodyArgs): React.ReactElement => {
             value={args.state.honeypot}
           />
         </label>
-        {args.captcha && (
-          <label className="block">
-            <span className="mb-1 block text-xs tracking-wide text-zinc-400 uppercase">
-              Quick check: {args.captcha.question} = ?
-            </span>
-            <input
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
-              onChange={(e) => args.setCaptchaAnswer(e.target.value)}
-              required
-              value={args.captchaAnswer}
-            />
-          </label>
-        )}
+        <CaptchaField {...args.captcha} />
       </div>
 
       <Recap answers={args.state.answers} />
 
       {args.status === "error" && (
-        <p className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+        <p
+          className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200"
+          role="alert"
+        >
           {args.errorMessage || "Something went wrong. Please try again."}
         </p>
       )}

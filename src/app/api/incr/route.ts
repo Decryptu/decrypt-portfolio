@@ -2,9 +2,17 @@ import { Redis } from "@upstash/redis";
 import { ipAddress } from "@vercel/functions";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { experiments, projects } from "#site/content";
 import { shouldUseRedis } from "@/lib/redis-guard";
 
 type ViewType = "projects" | "experiments";
+
+// Only real pages have a counter: anything else would let a caller fill Redis
+// with made-up keys.
+const knownSlugs: Record<ViewType, Set<string>> = {
+  experiments: new Set(experiments.map((entry) => entry.slugAsParams)),
+  projects: new Set(projects.map((entry) => entry.slugAsParams)),
+};
 
 function isViewType(type: unknown): type is ViewType {
   return type === "projects" || type === "experiments";
@@ -19,16 +27,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       });
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const slug = body?.slug;
     const type = body?.type;
 
-    if (!slug || typeof slug !== "string") {
-      return new NextResponse("Slug not found", { status: 400 });
-    }
-
     if (!isViewType(type)) {
       return new NextResponse("Type not found or invalid", { status: 400 });
+    }
+
+    if (typeof slug !== "string" || !knownSlugs[type].has(slug)) {
+      return new NextResponse("Slug not found", { status: 400 });
     }
 
     // Locally we noop so dev pages don't try to reach Upstash.

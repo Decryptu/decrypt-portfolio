@@ -3,37 +3,40 @@
 import { Resend } from "resend";
 import { z } from "zod";
 import {
-  containsBannedKeyword,
+  ban,
+  containsSpamPhrase,
   getClientIpHash,
   isBanned,
+  isOverDailyLimit,
   looksLikeGibberish,
-  recordSpamHit,
-  recordSubmissionAndCheckLimit,
   verifyCaptcha,
 } from "@/lib/spam-guard";
 
 const FROM_ADDRESS = process.env.RESEND_FROM ?? "onboarding@resend.dev";
 const TO_ADDRESS = process.env.CONTACT_EMAIL ?? "";
 
+const shortText = z.string().max(300);
+const longText = z.string().max(10_000);
+
 const automationSchema = z.object({
-  category: z.string().min(1),
-  categoryOther: z.string().optional(),
-  company: z.string().optional(),
-  email: z.string().email(),
-  estimateLabel: z.string().min(1),
-  freeText: z.string().optional(),
+  category: shortText.min(1),
+  categoryOther: shortText.optional(),
+  company: shortText.optional(),
+  email: z.email().max(254),
+  estimateLabel: shortText.min(1),
+  freeText: longText.optional(),
   kind: z.literal("automation"),
-  mode: z.string().min(1),
-  modeOther: z.string().optional(),
-  name: z.string().optional(),
-  platform: z.string().min(1),
-  platformOther: z.string().optional(),
+  mode: shortText.min(1),
+  modeOther: shortText.optional(),
+  name: shortText.optional(),
+  platform: shortText.min(1),
+  platformOther: shortText.optional(),
 });
 
 const aiChatSchema = z.object({
-  company: z.string().optional(),
-  description: z.string().min(1),
-  email: z.string().email(),
+  company: shortText.optional(),
+  description: longText.min(1),
+  email: z.email().max(254),
   kind: z.literal("ai-chat"),
 });
 
@@ -44,16 +47,19 @@ const inputSchema = z.discriminatedUnion("kind", [
 
 export type ContactInput = z.infer<typeof inputSchema>;
 
-export interface ContactSecurity {
-  captchaAnswer: string;
-  captchaToken: string;
+const securitySchema = z.object({
+  captchaAnswer: shortText,
+  captchaToken: shortText,
   /** Hidden field. Real visitors never fill it in; bots usually do. */
-  honeypot?: string;
-}
+  honeypot: z.string().optional(),
+});
 
-export type ContactResult =
-  | { ok: true }
-  | { ok: false; error: string; captchaError?: boolean };
+export type ContactSecurity = z.infer<typeof securitySchema>;
+
+export type ContactResult = { ok: true } | { ok: false; error: string };
+
+const SEND_FAILED =
+  "Your message could not be sent. Please try again, or use the email on the contact page.";
 
 const escapeHtml = (value: string): string =>
   value
@@ -124,45 +130,50 @@ const renderAiChat = (
   return { html, subject };
 };
 
-const looksLikeSpam = (data: z.infer<typeof inputSchema>): boolean =>
-  containsBannedKeyword(
-    data.email,
-    data.company,
-    data.kind === "ai-chat" ? data.description : data.freeText,
-    data.kind === "automation" ? data.name : undefined
-  ) ||
-  looksLikeGibberish(data.company) ||
-  looksLikeGibberish(
-    data.kind === "ai-chat" ? data.description : data.freeText
-  ) ||
-  looksLikeGibberish(data.kind === "automation" ? data.name : undefined);
+const looksLikeSpam = (data: ContactInput): boolean => {
+  const message = data.kind === "ai-chat" ? data.description : data.freeText;
+  return [data.company, message].some(
+    (value) => containsSpamPhrase(value) || looksLikeGibberish(value)
+  );
+};
 
-/** Returns a fake-success result once a spam signal fires, banning the IP behind it. */
+/** Returns why the submission stops here, or null when it can be sent. */
 async function checkSpamGuards(
-  data: z.infer<typeof inputSchema>,
-  security: ContactSecurity,
-  ipHash: string | null
+  security: ContactSecurity
 ): Promise<ContactResult | null> {
+  const ipHash = await getClientIpHash();
+
+  // Only the honeypot bans, and only bots fill it: they get a fake success.
+  if (security.honeypot?.trim()) {
+    if (ipHash) {
+      await ban(ipHash);
+    }
+    return { ok: true };
+  }
   if (ipHash && (await isBanned(ipHash))) {
     return { ok: true };
   }
 
-  if (security.honeypot && security.honeypot.trim() !== "") {
-    if (ipHash) {
-      await recordSpamHit(ipHash);
-    }
-    return { ok: true };
+  const captcha = await verifyCaptcha(
+    security.captchaToken,
+    security.captchaAnswer
+  );
+  if (captcha !== "ok") {
+    return {
+      error:
+        captcha === "expired"
+          ? "The quick check expired. Here is a new one, please answer it and send again."
+          : "That answer isn't quite right, please try the new one.",
+      ok: false,
+    };
   }
 
-  if (looksLikeSpam(data)) {
-    if (ipHash) {
-      await recordSpamHit(ipHash);
-    }
-    return { ok: true };
-  }
-
-  if (ipHash && (await recordSubmissionAndCheckLimit(ipHash))) {
-    return { ok: true };
+  if (ipHash && (await isOverDailyLimit(ipHash))) {
+    return {
+      error:
+        "You've reached the limit of messages for today. Please use the email on the contact page instead.",
+      ok: false,
+    };
   }
 
   return null;
@@ -173,60 +184,47 @@ export async function submitContact(
   security: ContactSecurity
 ): Promise<ContactResult> {
   const parsed = inputSchema.safeParse(input);
-  if (!parsed.success) {
-    return { error: "Invalid form data", ok: false };
-  }
-
-  const ipHash = await getClientIpHash();
-
-  const spamResult = await checkSpamGuards(parsed.data, security, ipHash);
-  if (spamResult) {
-    return spamResult;
-  }
-
-  const captchaOk = await verifyCaptcha(
-    security.captchaToken,
-    security.captchaAnswer
-  );
-  if (!captchaOk) {
+  const parsedSecurity = securitySchema.safeParse(security);
+  if (!(parsed.success && parsedSecurity.success)) {
+    const badEmail = parsed.error?.issues.some((i) => i.path[0] === "email");
     return {
-      captchaError: true,
-      error: "That answer isn't quite right, please try again.",
+      error: badEmail
+        ? "That email address doesn't look valid."
+        : "Some of the answers are missing or too long.",
       ok: false,
     };
   }
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!(apiKey && TO_ADDRESS)) {
-    return {
-      error: "Email is not configured on the server",
-      ok: false,
-    };
+    console.error("Contact form: RESEND_API_KEY or CONTACT_EMAIL is not set");
+    return { error: SEND_FAILED, ok: false };
   }
 
-  const { subject, html } =
-    parsed.data.kind === "automation"
-      ? renderAutomation(parsed.data)
-      : renderAiChat(parsed.data);
-
   try {
-    const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const blocked = await checkSpamGuards(parsedSecurity.data);
+    if (blocked) {
+      return blocked;
+    }
+
+    const { subject, html } =
+      parsed.data.kind === "automation"
+        ? renderAutomation(parsed.data)
+        : renderAiChat(parsed.data);
+
+    const { error } = await new Resend(apiKey).emails.send({
       from: FROM_ADDRESS,
       html,
       replyTo: parsed.data.email,
-      subject,
+      subject: looksLikeSpam(parsed.data) ? `[spam?] ${subject}` : subject,
       to: TO_ADDRESS,
     });
-
     if (error) {
-      return { error: error.message ?? "Failed to send email", ok: false };
+      throw new Error(error.message);
     }
-
     return { ok: true };
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Unexpected error sending email";
-    return { error: message, ok: false };
+  } catch (error) {
+    console.error("Contact form: failed to send:", error);
+    return { error: SEND_FAILED, ok: false };
   }
 }

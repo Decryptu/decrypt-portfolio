@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { CaptchaField, useCaptcha } from "@/app/components/captcha";
 import { Check, Loader2 } from "@/app/icons/pixel-shims";
 import { submitContact } from "@/lib/contact-actions";
-import { getContactCaptcha } from "@/lib/spam-actions";
 
 interface State {
   company: string;
@@ -27,55 +27,51 @@ export const ContactForm: React.FC = () => {
   const [state, setState] = useState<State>(initial);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [captcha, setCaptcha] = useState<{
-    question: string;
-    token: string;
-  } | null>(null);
-  const [captchaAnswer, setCaptchaAnswer] = useState("");
-
-  useEffect(() => {
-    getContactCaptcha().then(setCaptcha);
-  }, []);
+  // Off once sent, so "Send another" starts with a new captcha.
+  const captcha = useCaptcha(status !== "success");
 
   const canSubmit =
     state.description.trim() !== "" &&
     state.email.trim() !== "" &&
     EMAIL_REGEX.test(state.email) &&
-    captchaAnswer.trim() !== "" &&
-    captcha !== null;
+    captcha.answer.trim() !== "" &&
+    captcha.captcha !== null;
 
   const submit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    if (!(canSubmit && captcha)) {
+    if (!(canSubmit && captcha.captcha)) {
       return;
     }
     setStatus("submitting");
     setErrorMessage("");
-    const result = await submitContact(
-      {
-        company: state.company || undefined,
-        description: state.description,
-        email: state.email,
-        kind: "ai-chat",
-      },
-      {
-        captchaAnswer,
-        captchaToken: captcha.token,
-        honeypot: state.honeypot,
+    let error = "";
+    try {
+      const result = await submitContact(
+        {
+          company: state.company || undefined,
+          description: state.description,
+          email: state.email,
+          kind: "ai-chat",
+        },
+        {
+          captchaAnswer: captcha.answer,
+          captchaToken: captcha.captcha.token,
+          honeypot: state.honeypot,
+        }
+      );
+      if (result.ok) {
+        setStatus("success");
+        setState(initial);
+        return;
       }
-    );
-    if (result.ok) {
-      setStatus("success");
-      setState(initial);
-      setCaptchaAnswer("");
-    } else {
-      setStatus("error");
-      setErrorMessage(result.error);
-      if (result.captchaError) {
-        setCaptchaAnswer("");
-        getContactCaptcha().then(setCaptcha);
-      }
+      error = result.error;
+    } catch {
+      error =
+        "Your message could not be sent. Check your connection and try again.";
     }
+    setStatus("error");
+    setErrorMessage(error);
+    captcha.refresh();
   };
 
   if (status === "success") {
@@ -165,23 +161,14 @@ export const ContactForm: React.FC = () => {
             value={state.honeypot}
           />
         </label>
-        {captcha && (
-          <label className="block">
-            <span className="mb-1 block text-xs tracking-wide text-zinc-400 uppercase">
-              Quick check: {captcha.question} = ?
-            </span>
-            <input
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
-              onChange={(e) => setCaptchaAnswer(e.target.value)}
-              required
-              value={captchaAnswer}
-            />
-          </label>
-        )}
+        <CaptchaField {...captcha} />
       </div>
 
       {status === "error" && (
-        <p className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+        <p
+          className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200"
+          role="alert"
+        >
           {errorMessage || "Something went wrong. Please try again."}
         </p>
       )}

@@ -1,18 +1,24 @@
 import "server-only";
+import {
+  createHash,
+  createHmac,
+  randomInt,
+  randomUUID,
+  timingSafeEqual,
+} from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { headers } from "next/headers";
 import { shouldUseRedis } from "@/lib/redis-guard";
 
-const CAPTCHA_SECRET =
-  process.env.CONTACT_FORM_SECRET ?? "dev-only-insecure-secret";
 const CAPTCHA_TTL_MS = 10 * 60 * 1000;
 const CAPTCHA_MIN_MS = 1500;
 const BAN_TTL_SECONDS = 60 * 60 * 24 * 30;
+const DAY_SECONDS = 60 * 60 * 24;
 const MAX_SUBMISSIONS_PER_DAY = 5;
 
 // Phrases from the "we noticed your website" SEO spam and similar bulk
-// outreach. None of this is relevant to a portfolio contact form.
-const BANNED_KEYWORDS = [
+// outreach. A match only flags the email subject, it never drops a message.
+const SPAM_PHRASES = [
   "seo",
   "search engine optimization",
   "search engine ranking",
@@ -28,36 +34,61 @@ const BANNED_KEYWORDS = [
   "struggling to appear on search engines",
   "top search results",
   "keyword ranking",
-  "web design services",
+  "web design service",
   "guest post",
 ];
 
-async function hmac(data: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(CAPTCHA_SECRET),
-    { hash: "SHA-256", name: "HMAC" },
-    false,
-    ["sign"]
-  );
-  const sig = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(data)
-  );
-  return Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+// Whole words only ("seo" must not match "Seoul"), with an optional plural.
+const SPAM_PHRASES_RE = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${SPAM_PHRASES.join("|")})s?(?![\\p{L}\\p{N}])`,
+  "iu"
+);
+
+// The fallback is public, so anyone could forge tokens with it: production
+// has to refuse to run without a real secret.
+function captchaSecret(): string {
+  const secret = process.env.CONTACT_FORM_SECRET;
+  if (secret) {
+    return secret;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("CONTACT_FORM_SECRET is not set");
+  }
+  return "dev-only-insecure-secret";
 }
 
-async function sha256(value: string): Promise<string> {
-  const buf = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(value)
-  );
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+const sign = (data: string): string =>
+  createHmac("sha256", captchaSecret()).update(data).digest("hex");
+
+const safeEqual = (a: string, b: string): boolean => {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  return bufA.length === bufB.length && timingSafeEqual(bufA, bufB);
+};
+
+const signToken = (id: string, issuedAt: string): string =>
+  sign(`token|${id}|${issuedAt}`);
+const signAnswer = (id: string, issuedAt: string, answer: string): string =>
+  sign(`answer|${id}|${issuedAt}|${answer}`);
+
+/** Runs a Redis call, falling back when Redis is off or down: an outage must not cost a lead. */
+async function withRedis<T>(
+  fallback: T,
+  run: (redis: Redis) => Promise<T>
+): Promise<T> {
+  if (!shouldUseRedis()) {
+    return fallback;
+  }
+  try {
+    // One quick retry: the default backoff keeps the visitor waiting for
+    // several seconds per call during an outage.
+    return await run(
+      Redis.fromEnv({ retry: { backoff: () => 200, retries: 1 } })
+    );
+  } catch (error) {
+    console.error("Spam guard: Redis unavailable:", error);
+    return fallback;
+  }
 }
 
 export interface Captcha {
@@ -65,48 +96,60 @@ export interface Captcha {
   token: string;
 }
 
-/** Stateless math captcha: the answer is signed into the token, so no server-side storage is needed. */
-export async function createCaptcha(): Promise<Captcha> {
-  const a = Math.floor(Math.random() * 8) + 2;
-  const b = Math.floor(Math.random() * 8) + 2;
-  const answer = a + b;
-  const issuedAt = Date.now();
-  const payload = `${a}+${b}=${answer}|${issuedAt}`;
-  const sig = await hmac(payload);
-  const token = Buffer.from(`${payload}|${sig}`).toString("base64url");
+/** Math captcha. The answer only exists inside a signature, never in the token. */
+export function createCaptcha(): Captcha {
+  const a = randomInt(2, 10);
+  const b = randomInt(2, 10);
+  const id = randomUUID();
+  const issuedAt = String(Date.now());
+  const token = [
+    id,
+    issuedAt,
+    signToken(id, issuedAt),
+    signAnswer(id, issuedAt, String(a + b)),
+  ].join(".");
   return { question: `${a} + ${b}`, token };
 }
+
+export type CaptchaStatus = "ok" | "wrong" | "expired";
 
 export async function verifyCaptcha(
   token: string,
   answer: string
-): Promise<boolean> {
-  try {
-    const decoded = Buffer.from(token, "base64url").toString("utf8");
-    const parts = decoded.split("|");
-    if (parts.length !== 3) {
-      return false;
-    }
-    const [expr, issuedAtRaw, sig] = parts;
-    const expected = await hmac(`${expr}|${issuedAtRaw}`);
-    if (expected !== sig) {
-      return false;
-    }
-    const issuedAt = Number(issuedAtRaw);
-    const age = Date.now() - issuedAt;
-    // Too fast: a bot filling the form instantly. Too slow: a stale/reused token.
-    if (
-      !Number.isFinite(issuedAt) ||
-      age < CAPTCHA_MIN_MS ||
-      age > CAPTCHA_TTL_MS
-    ) {
-      return false;
-    }
-    const expectedAnswer = expr.split("=")[1];
-    return expectedAnswer === answer.trim();
-  } catch {
-    return false;
+): Promise<CaptchaStatus> {
+  const parts = token.split(".");
+  if (parts.length !== 4) {
+    return "wrong";
   }
+  const [id, issuedAt, tokenSig, answerSig] = parts;
+  // Checked before Redis is touched, so forged tokens cannot create keys.
+  if (!safeEqual(tokenSig, signToken(id, issuedAt))) {
+    return "wrong";
+  }
+  const age = Date.now() - Number(issuedAt);
+  if (age > CAPTCHA_TTL_MS) {
+    return "expired";
+  }
+  // Too fast: a bot filling the form instantly.
+  if (age < CAPTCHA_MIN_MS) {
+    return "wrong";
+  }
+  // Every attempt uses the token up, right or wrong, so it can be neither
+  // replayed nor brute-forced.
+  const firstUse = await withRedis(true, async (redis) =>
+    Boolean(
+      await redis.set(`spam:captcha:${id}`, 1, {
+        nx: true,
+        px: CAPTCHA_TTL_MS,
+      })
+    )
+  );
+  if (!firstUse) {
+    return "expired";
+  }
+  return safeEqual(answerSig, signAnswer(id, issuedAt, answer.trim()))
+    ? "ok"
+    : "wrong";
 }
 
 export async function getClientIpHash(): Promise<string | null> {
@@ -114,55 +157,41 @@ export async function getClientIpHash(): Promise<string | null> {
   const ip =
     h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     h.get("cf-connecting-ip");
-  if (!ip) {
-    return null;
-  }
-  return sha256(ip);
+  return ip ? createHash("sha256").update(ip).digest("hex") : null;
 }
+
+// Not the old `spam:ban:` prefix: those bans also came from the keyword
+// filter, which caught real visitors.
+const banKey = (ipHash: string) => `spam:honeypot:${ipHash}`;
 
 export async function isBanned(ipHash: string): Promise<boolean> {
-  if (!shouldUseRedis()) {
-    return false;
-  }
-  const redis = Redis.fromEnv();
-  return Boolean(await redis.get(`spam:ban:${ipHash}`));
+  return await withRedis(false, async (redis) =>
+    Boolean(await redis.get(banKey(ipHash)))
+  );
 }
 
-export async function recordSpamHit(ipHash: string): Promise<void> {
-  if (!shouldUseRedis()) {
-    return;
-  }
-  const redis = Redis.fromEnv();
-  await redis.set(`spam:ban:${ipHash}`, true, { ex: BAN_TTL_SECONDS });
+export async function ban(ipHash: string): Promise<void> {
+  await withRedis(null, (redis) =>
+    redis.set(banKey(ipHash), 1, { ex: BAN_TTL_SECONDS })
+  );
 }
 
-/** Returns true (and bans the IP) once the daily submission cap is exceeded. */
-export async function recordSubmissionAndCheckLimit(
-  ipHash: string
-): Promise<boolean> {
-  if (!shouldUseRedis()) {
-    return false;
-  }
-  const redis = Redis.fromEnv();
-  const day = new Date().toISOString().slice(0, 10);
-  const key = `spam:count:${ipHash}:${day}`;
-  const count = await redis.incr(key);
-  if (count === 1) {
-    await redis.expire(key, 60 * 60 * 24);
-  }
-  if (count > MAX_SUBMISSIONS_PER_DAY) {
-    await recordSpamHit(ipHash);
-    return true;
-  }
-  return false;
+/** Counts a submission and returns true once the daily cap is exceeded. */
+export async function isOverDailyLimit(ipHash: string): Promise<boolean> {
+  return await withRedis(false, async (redis) => {
+    const day = new Date().toISOString().slice(0, 10);
+    const key = `spam:count:${ipHash}:${day}`;
+    const [count] = await redis
+      .multi()
+      .incr(key)
+      .expire(key, DAY_SECONDS)
+      .exec<[number, number]>();
+    return count > MAX_SUBMISSIONS_PER_DAY;
+  });
 }
 
-export function containsBannedKeyword(
-  ...values: (string | undefined)[]
-): boolean {
-  const haystack = values.filter(Boolean).join(" ").toLowerCase();
-  return BANNED_KEYWORDS.some((kw) => haystack.includes(kw));
-}
+export const containsSpamPhrase = (value: string | undefined): boolean =>
+  value !== undefined && SPAM_PHRASES_RE.test(value);
 
 const WHITESPACE_RE = /\s/u;
 const LETTER_RE = /[a-zA-Z]/gu;
