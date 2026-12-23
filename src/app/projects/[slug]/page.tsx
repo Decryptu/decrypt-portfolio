@@ -6,7 +6,6 @@ import { pageMetadata } from "@/lib/seo";
 import { sortTags, tagLabels } from "@/lib/tags";
 import { Header } from "./header";
 import { Toc } from "./toc";
-import "./mdx.css";
 
 interface Props {
   params: Promise<{
@@ -22,14 +21,16 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
     }));
 }
 
-const describeTags = (title: string, tags: string[]) => {
+const pageTitle = (title: string, tags: string[]) => {
   const labels = [
     ...new Set(sortTags(tags).map((tag) => tagLabels[tag] ?? tag)),
   ].filter(
     (label) => !title.toLowerCase().includes(label.split(" ")[0].toLowerCase())
   );
 
-  return labels.slice(0, 2).join(" & ") || "Engineering";
+  return labels.length > 0
+    ? `${title}: ${labels.slice(0, 2).join(" & ")} Project`
+    : title;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     description: project.description,
     path: `/projects/${project.slugAsParams}`,
-    title: `${project.title}: ${describeTags(project.title, project.tags ?? [])} Project`,
+    title: pageTitle(project.title, project.tags ?? []),
   });
 }
 
@@ -63,7 +64,7 @@ export default async function PostPage({ params }: Props) {
       {/* The counter is updated client-side so it cannot invalidate this static page. */}
       <Header project={project} views={0} />
 
-      <div className="bg-zinc-50 dark:bg-zinc-950">
+      <div className="bg-zinc-50 dark:bg-zinc-950" data-covers-field>
         <div className="mx-auto flex max-w-6xl gap-8 px-4 pt-12 pb-32">
           <article className="prose prose-zinc dark:prose-invert prose-quoteless max-w-4xl min-w-0 flex-1">
             <Mdx code={project.body} ditherImages={false} />

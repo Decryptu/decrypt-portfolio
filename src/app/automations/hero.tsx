@@ -10,6 +10,7 @@ import {
   Presentation,
   Sparkles,
 } from "@/app/icons/pixel-shims";
+import { scrollBehavior } from "@/lib/dither";
 
 const FLOW_ROWS = [
   {
@@ -41,7 +42,7 @@ const FLOW_ROWS = [
 export const Hero: React.FC = () => {
   const scrollToCalc = () => {
     const el = document.getElementById("calculator");
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   };
 
   return (

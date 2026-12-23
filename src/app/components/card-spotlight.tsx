@@ -9,13 +9,12 @@ interface Position {
 
 const CardSpotlight: React.FC = () => {
   const divRef = useRef<HTMLButtonElement>(null);
-  const [isFocused, setIsFocused] = useState(false);
   const [position, setPosition] = useState<Position>({ x: 0, y: 0 });
   const [opacity, setOpacity] = useState(0);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (!divRef.current || isFocused) {
+      if (!divRef.current) {
         return;
       }
 
@@ -25,18 +24,12 @@ const CardSpotlight: React.FC = () => {
         y: e.clientY - rect.top,
       });
     },
-    [isFocused]
+    []
   );
 
-  const handleFocus = useCallback(() => {
-    setIsFocused(true);
-    setOpacity(1);
-  }, []);
+  const handleFocus = useCallback(() => setOpacity(1), []);
 
-  const handleBlur = useCallback(() => {
-    setIsFocused(false);
-    setOpacity(0);
-  }, []);
+  const handleBlur = useCallback(() => setOpacity(0), []);
 
   const handleMouseEnter = useCallback(() => setOpacity(1), []);
   const handleMouseLeave = useCallback(() => setOpacity(0), []);

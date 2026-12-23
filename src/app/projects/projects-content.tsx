@@ -52,7 +52,7 @@ export const ProjectsContent: React.FC<Props> = ({
   return (
     <>
       <div className="mx-auto max-w-2xl lg:mx-0">
-        <h1 className="font-display text-4xl tracking-tight text-zinc-100 sm:text-5xl">
+        <h1 className="font-display text-4xl text-zinc-100 sm:text-5xl">
           Projects
         </h1>
         <p className="mt-4 leading-7 text-zinc-400">
@@ -106,7 +106,7 @@ export const ProjectsContent: React.FC<Props> = ({
                   .filter((_, index) => index % 3 === column)
                   .map((project) => (
                     <WorkCard
-                      className="md:grow md:shrink-0"
+                      className="md:shrink-0 md:grow"
                       key={project.slugAsParams}
                       project={project}
                       showTags

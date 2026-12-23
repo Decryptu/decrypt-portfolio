@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { prefersReducedMotion, scrollBehavior } from "@/lib/dither";
 import { SAVINGS_RATIO, subscriptions } from "./data";
 
 const initialState = (): Record<string, boolean> =>
@@ -26,6 +27,10 @@ const useAnimatedNumber = (target: number): number => {
     const start = valueRef.current;
     const delta = target - start;
     if (delta === 0) {
+      return;
+    }
+    if (prefersReducedMotion()) {
+      setValue(target);
       return;
     }
     let raf = 0;
@@ -70,7 +75,7 @@ export const SavingsCalculator: React.FC = () => {
 
   const scrollToTree = () => {
     const el = document.getElementById("decision-tree");
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   };
 
   return (
@@ -79,7 +84,7 @@ export const SavingsCalculator: React.FC = () => {
       id="calculator"
     >
       <div className="mx-auto max-w-2xl text-center">
-        <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+        <h2 className="font-display text-3xl font-bold text-zinc-100 sm:text-4xl">
           What are you paying for?
         </h2>
         <p className="mt-4 text-zinc-400">
@@ -93,6 +98,7 @@ export const SavingsCalculator: React.FC = () => {
           const isSelected = selected[sub.id] ?? false;
           return (
             <button
+              aria-pressed={isSelected}
               className={`group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left shadow-sm backdrop-blur transition-colors ${
                 isSelected
                   ? "border-lime-300/50 bg-lime-300/10"
@@ -156,7 +162,7 @@ export const SavingsCalculator: React.FC = () => {
           <p className="text-sm tracking-wide text-zinc-400 uppercase">
             You'd save
           </p>
-          <p className="font-display mt-3 text-5xl font-bold tracking-tight sm:text-6xl md:text-7xl">
+          <p className="font-display mt-3 text-5xl font-bold sm:text-6xl md:text-7xl">
             <span className="bg-gradient-to-r from-zinc-100 to-zinc-400 bg-clip-text text-transparent">
               {formatUsd(animatedSavings)}
             </span>

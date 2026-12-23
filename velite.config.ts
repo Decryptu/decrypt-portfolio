@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import rehypeShiki from "@shikijs/rehype";
-import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import type { Element, Root, RootContent } from "hast";
 import rehypeSlug from "rehype-slug";
 import { defineCollection, defineConfig, s } from "velite";
 
@@ -17,6 +18,47 @@ const projectFields = <T extends { slug: string; raw: string }>({
   ...computedFields(data),
   cover: raw.match(coverPattern)?.[1],
 });
+
+const titlePattern = /^title:\s*["']?(.+?)["']?\s*$/mu;
+const headingPattern = /^h[2-6]$/u;
+
+const textOf = (node: Element): string =>
+  node.children
+    .map((child) => {
+      if (child.type === "text") {
+        return child.value;
+      }
+      return child.type === "element" ? textOf(child) : "";
+    })
+    .join("");
+
+/**
+ * Names images written as `![](...)` after the project and the section they
+ * are in, e.g. "Itwink, Logo: image 2". Real alt text in the MDX always wins.
+ */
+const rehypeImageAlt = () => (tree: Root, file: { path?: string }) => {
+  const source = file.path ? readFileSync(file.path, "utf8") : "";
+  const title = source.match(titlePattern)?.[1] ?? "Project";
+  let section = "";
+  let count = 0;
+
+  const visit = (nodes: RootContent[]) => {
+    for (const node of nodes) {
+      if (node.type !== "element") {
+        continue;
+      }
+      if (headingPattern.test(node.tagName)) {
+        section = textOf(node);
+      }
+      if (node.tagName === "img") {
+        count += 1;
+        node.properties.alt ||= `${title}${section ? `, ${section}` : ""}: image ${count}`;
+      }
+      visit(node.children);
+    }
+  };
+  visit(tree.children);
+};
 
 const projects = defineCollection({
   name: "Project",
@@ -83,15 +125,7 @@ export default defineConfig({
           theme: "github-dark",
         },
       ],
-      [
-        rehypeAutolinkHeadings,
-        {
-          properties: {
-            ariaLabel: "Link to section",
-            className: ["subheading-anchor"],
-          },
-        },
-      ],
+      rehypeImageAlt,
     ],
     remarkPlugins: [],
   },

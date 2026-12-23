@@ -69,6 +69,7 @@ const SocialLink = ({
 export default function ContactPage(): ReactElement {
   return (
     <div className="relative">
+      <h1 className="sr-only">Contact</h1>
       <div className="relative container mx-auto flex min-h-screen items-center justify-center px-4 pb-24">
         <div className="mx-auto mt-16 grid w-full max-w-6xl grid-cols-1 gap-4 sm:mt-0 lg:grid-cols-3 lg:gap-6">
           {socials.map((social) => (

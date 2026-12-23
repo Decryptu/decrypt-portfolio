@@ -23,8 +23,8 @@ export const Header: React.FC<Props> = ({ experiment, views }) => {
   const links: { label: string; href: string }[] = [];
   if (experiment.repository) {
     links.push({
-      href: "https://github.com/Decryptu",
-      label: "Github",
+      href: experiment.repository,
+      label: "GitHub",
     });
   }
   if (experiment.url) {
@@ -106,19 +106,31 @@ export const Header: React.FC<Props> = ({ experiment, views }) => {
               title="View counter for this page"
             >
               <PixelIcon name="eye" size={20} />{" "}
-              {Intl.NumberFormat("fr-FR", {
+              {Intl.NumberFormat("en-US", {
                 notation: "compact",
               }).format(currentViews)}
             </span>
-            <Link href="https://twitter.com/decrypttv" target="_blank">
+            <Link
+              aria-label="X (Twitter)"
+              href="https://twitter.com/decrypttv"
+              target="_blank"
+            >
               <PixelIcon className={iconClasses} name="x" size={22} />
             </Link>
-            <Link href="https://github.com/Decryptu" target="_blank">
+            <Link
+              aria-label="GitHub"
+              href="https://github.com/Decryptu"
+              target="_blank"
+            >
               <PixelIcon className={iconClasses} name="github" size={22} />
             </Link>
           </div>
 
-          <Link className={linkClasses} href="/experiments">
+          <Link
+            aria-label="Back to experiments"
+            className={linkClasses}
+            href="/experiments"
+          >
             <PixelIcon name="arrow-left" size={22} />
           </Link>
         </div>
@@ -126,7 +138,7 @@ export const Header: React.FC<Props> = ({ experiment, views }) => {
       <div className="relative isolate container mx-auto overflow-hidden py-24 sm:py-32">
         <div className="mx-auto flex max-w-7xl flex-col items-center px-6 text-center lg:px-8">
           <div className="mx-auto max-w-2xl lg:mx-0">
-            <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-6xl">
+            <h1 className="font-display text-4xl font-bold text-white sm:text-6xl">
               {experiment.title}
             </h1>
             <p className="mt-6 text-lg leading-8 text-zinc-300">

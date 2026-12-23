@@ -2,10 +2,71 @@
 
 import Image from "next/image";
 import type React from "react";
-import { useEffect, useState } from "react";
-import ReactDOM from "react-dom";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { PixelIcon } from "../icons/pixel-icon";
 import { DitherImage } from "./dither/dither-image";
+
+interface LightboxProps {
+  alt: string;
+  onClose: () => void;
+  src: string;
+}
+
+// A native modal dialog: the browser moves focus in, keeps it there, closes on
+// Escape and gives focus back to the image afterwards.
+const Lightbox: React.FC<LightboxProps> = ({ alt, onClose, src }) => {
+  const ref = useRef<HTMLDialogElement>(null);
+  const close = () => ref.current?.close();
+
+  useEffect(() => {
+    const dialog = ref.current;
+    // Not closed on cleanup: React's dev-only double effect would fire onClose
+    // straight away, and unmounting removes the dialog anyway.
+    if (!dialog?.open) {
+      dialog?.showModal();
+    }
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  return (
+    <dialog
+      aria-label={`Image preview: ${alt}`}
+      className="fixed inset-0 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center bg-transparent p-0 backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+      onClose={onClose}
+      ref={ref}
+    >
+      <button
+        aria-label="Close"
+        className="absolute top-4 right-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-md bg-zinc-900/60 text-zinc-400 ring-1 ring-zinc-700/60 backdrop-blur transition-colors hover:bg-zinc-800 hover:text-white"
+        onClick={close}
+        type="button"
+      >
+        <PixelIcon name="close" size={16} />
+      </button>
+      {/* Click anywhere to close; keyboard users have Escape and the button above. */}
+      <button
+        aria-hidden="true"
+        className="absolute inset-0 cursor-zoom-out"
+        onClick={close}
+        tabIndex={-1}
+        type="button"
+      />
+      <Image
+        alt={alt}
+        className="pointer-events-none relative z-10 h-auto max-h-[92vh] w-auto max-w-[95vw] object-contain"
+        height={1200}
+        sizes="100vw"
+        src={src}
+        unoptimized
+        width={1600}
+      />
+    </dialog>
+  );
+};
 
 interface ClickableImageProps {
   alt?: string;
@@ -20,66 +81,11 @@ const ClickableImage: React.FC<ClickableImageProps> = ({
 }) => {
   const [show, setShow] = useState(false);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setShow(false);
-      }
-    };
-
-    if (show) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [show]);
-
-  const lightboxElement = (
-    <div
-      aria-labelledby="lightboxImage"
-      aria-modal="true"
-      className="fixed inset-0 z-[1100] flex items-center justify-center"
-      role="dialog"
-      tabIndex={-1}
-    >
-      <button
-        aria-label="Close image preview"
-        className="absolute inset-0 cursor-zoom-out bg-black/80 backdrop-blur-sm"
-        onClick={() => setShow(false)}
-        type="button"
-      />
-      <button
-        aria-label="Close"
-        className="absolute top-4 right-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-md bg-zinc-900/60 text-zinc-400 ring-1 ring-zinc-700/60 backdrop-blur transition-colors hover:bg-zinc-800 hover:text-white"
-        onClick={() => setShow(false)}
-        type="button"
-      >
-        <PixelIcon name="close" size={16} />
-      </button>
-      <Image
-        alt={alt}
-        className="pointer-events-none relative z-10 h-auto max-h-[92vh] w-auto max-w-[95vw] object-contain"
-        height={1200}
-        id="lightboxImage"
-        sizes="100vw"
-        src={src}
-        unoptimized
-        width={1600}
-      />
-    </div>
-  );
-
-  const lightbox =
-    show && ReactDOM.createPortal(lightboxElement, document.body);
-
   return (
     <>
       <button
         aria-label={`Open image preview: ${alt}`}
-        className={`not-prose block cursor-zoom-in overflow-hidden rounded-md border border-zinc-200 p-0 leading-none dark:border-zinc-800${dither ? "" : " mx-auto"}`}
+        className={`not-prose block cursor-zoom-in overflow-hidden rounded-md border border-zinc-200 p-0 leading-none dark:border-zinc-800${dither ? "" : "mx-auto"}`}
         onClick={() => setShow(true)}
         type="button"
       >
@@ -106,7 +112,11 @@ const ClickableImage: React.FC<ClickableImageProps> = ({
           />
         )}
       </button>
-      {lightbox}
+      {show &&
+        createPortal(
+          <Lightbox alt={alt} onClose={() => setShow(false)} src={src} />,
+          document.body
+        )}
     </>
   );
 };

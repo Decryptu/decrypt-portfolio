@@ -27,7 +27,7 @@ const tweet = {
   },
   isEdited: false,
   isStaleEdit: false,
-  favorite_count: 11338,
+  favorite_count: 11_338,
   conversation_count: 155,
   news_action_type: "conversation",
   mediaDetails: [
@@ -77,17 +77,17 @@ const tweet = {
         variants: [
           {
             url: "https://video.twimg.com/amplify_video/2111492226060533760/vid/avc1/320x568/QYA1gaGcYBxAPii3.mp4?tag=14",
-            bitrate: 632000,
+            bitrate: 632_000,
             content_type: "video/mp4",
           },
           {
             url: "https://video.twimg.com/amplify_video/2111492226060533760/vid/avc1/480x852/WhWjkYQF8y9ZGirg.mp4?tag=14",
-            bitrate: 950000,
+            bitrate: 950_000,
             content_type: "video/mp4",
           },
           {
             url: "https://video.twimg.com/amplify_video/2111492226060533760/vid/avc1/720x1280/mlimZ_PcbiJL0EUV.mp4?tag=14",
-            bitrate: 2176000,
+            bitrate: 2_176_000,
             content_type: "video/mp4",
           },
         ],

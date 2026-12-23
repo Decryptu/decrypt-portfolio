@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import type { MouseEvent } from "react";
 import { useEffect, useState } from "react";
+import { scrollBehavior } from "@/lib/dither";
 
 interface Heading {
   id: string;
@@ -66,7 +67,7 @@ export function Toc() {
     e.preventDefault();
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: scrollBehavior() });
       history.replaceState(null, "", `#${id}`);
     }
   };

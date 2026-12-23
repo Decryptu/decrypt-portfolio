@@ -97,7 +97,7 @@ export default function Home() {
   return (
     <div className="w-full overflow-hidden pb-32">
       {/* Hero */}
-      <section className="relative flex min-h-[100svh] w-full flex-col items-center justify-center pt-16 pb-28">
+      <section className="relative flex min-h-[100svh] w-full flex-col items-center justify-center pt-16 pb-28 md:pb-36">
         <DitherRule className="relative hidden md:block" />
         <h1 className="relative z-10 w-full max-w-6xl px-4 py-2">
           <DitherText

@@ -4,7 +4,6 @@ import { experiments } from "#site/content";
 import { pageMetadata } from "@/lib/seo";
 import ExperimentMdx from "../experiment-mdx";
 import { Header } from "./header";
-import "./mdx.css";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -44,7 +43,7 @@ export default async function PostPage({ params }: Props) {
       {/* The counter is updated client-side so it cannot invalidate this static page. */}
       <Header experiment={experiment} views={0} />
 
-      <div className="bg-zinc-50 dark:bg-zinc-950">
+      <div className="bg-zinc-50 dark:bg-zinc-950" data-covers-field>
         <article className="prose prose-zinc dark:prose-invert prose-quoteless mx-auto max-w-4xl px-4 pt-12 pb-32">
           <ExperimentMdx code={experiment.body} />
         </article>

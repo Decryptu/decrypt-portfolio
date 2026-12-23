@@ -30,30 +30,26 @@
       "name": "My Projects",
       "short_name": "Projects",
       "description": "View the projects I have been involved in",
-      "url": "/projects/?source=pwa",
-      "icons": [{ "src": "/icons-192.png", "sizes": "192x192" }]
+      "url": "/projects?source=pwa",
+      "icons": [
+        {
+          "src": "/icons-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Contact Me",
       "short_name": "Contact",
       "description": "My social networks and email",
-      "url": "/contact/?source=pwa",
-      "icons": [{ "src": "/icons-192.png", "sizes": "192x192" }]
+      "url": "/contact?source=pwa",
+      "icons": [
+        {
+          "src": "/icons-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
-  "description": "Freelance Graphic and Web Designer",
-  "screenshots": [
-    {
-      "src": "/screenshot1.png",
-      "type": "image/png",
-      "sizes": "540x720",
-      "form_factor": "narrow"
-    },
-    {
-      "src": "/screenshot2.png",
-      "type": "image/png",
-      "sizes": "720x540",
-      "form_factor": "wide"
-    }
-  ]
+  "description": "Portfolio of Decrypt, forward deployed engineer: product, backend, infrastructure and design."
 }

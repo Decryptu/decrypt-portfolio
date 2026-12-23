@@ -167,6 +167,3 @@ export const PixelIcon = ({
   const Icon: SvgComponent = library[name as LibraryName];
   return <Icon {...shared} />;
 };
-
-export const isPixelIconName = (name: string): name is PixelIconName =>
-  name in library || name in bitmapPaths;

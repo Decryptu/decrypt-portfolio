@@ -21,7 +21,7 @@ bun dev
 - `src/app/automations`: automation service page
 - `src/app/_ai-chat`: AI chat service page, kept out of routing as a private folder
 - `src/app/projects`: portfolio projects (content in `src/content/projects`,
-  frontmatter supports `role` and `stack`; tag order lives in `src/lib/tags.ts`)
+  frontmatter supports `stack`; tag order lives in `src/lib/tags.ts`)
 - `src/app/experiments`: visual experiments
 - `src/lib/contact-actions.ts`: shared contact form action
 

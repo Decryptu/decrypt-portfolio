@@ -43,6 +43,10 @@ export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** For scrollIntoView: browsers do not apply the preference to it themselves. */
+export const scrollBehavior = (): ScrollBehavior =>
+  prefersReducedMotion() ? "auto" : "smooth";
+
 /**
  * Dither an RGBA buffer in place.
  *

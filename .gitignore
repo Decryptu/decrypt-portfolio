@@ -43,5 +43,4 @@ next-env.d.ts
 .vscode
 build.log
 bun.lockb
-bun.lock
 .claude/launch.json

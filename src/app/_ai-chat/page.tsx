@@ -188,7 +188,7 @@ const STEPS: readonly Step[] = [
 const HowItWorks: React.FC = () => (
   <section className="mx-auto max-w-7xl px-6 py-16 md:py-24 lg:px-8">
     <div className="mx-auto max-w-2xl text-center">
-      <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+      <h2 className="font-display text-3xl font-bold text-zinc-100 sm:text-4xl">
         How it works
       </h2>
     </div>
@@ -221,7 +221,7 @@ const UseCase: React.FC = () => (
   <section className="mx-auto max-w-7xl px-6 py-16 md:py-24 lg:px-8">
     <div className="mx-auto max-w-2xl text-center">
       <p className="text-sm tracking-wide text-zinc-400 uppercase">Use cases</p>
-      <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+      <h2 className="font-display mt-2 text-3xl font-bold text-zinc-100 sm:text-4xl">
         Internal AI chats connected to real product data
       </h2>
       <p className="mt-4 text-zinc-400">
@@ -386,7 +386,7 @@ const INCLUDED: readonly { id: string; title: string; body: string }[] = [
 const Included: React.FC = () => (
   <section className="mx-auto max-w-7xl px-6 py-16 md:py-24 lg:px-8">
     <div className="mx-auto max-w-2xl text-center">
-      <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+      <h2 className="font-display text-3xl font-bold text-zinc-100 sm:text-4xl">
         What's included
       </h2>
     </div>
@@ -409,7 +409,7 @@ const Included: React.FC = () => (
 const Estimate: React.FC = () => (
   <section className="mx-auto max-w-4xl px-6 py-16 md:py-24 lg:px-8">
     <div className="mx-auto max-w-2xl text-center">
-      <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+      <h2 className="font-display text-3xl font-bold text-zinc-100 sm:text-4xl">
         Pricing
       </h2>
     </div>
@@ -446,7 +446,7 @@ const Contact: React.FC = () => (
     id="contact"
   >
     <div className="mx-auto max-w-2xl text-center">
-      <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+      <h2 className="font-display text-3xl font-bold text-zinc-100 sm:text-4xl">
         Tell me about your project
       </h2>
       <p className="mt-4 text-zinc-400">

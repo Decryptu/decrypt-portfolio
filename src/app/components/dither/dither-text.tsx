@@ -234,6 +234,8 @@ export const DitherText = ({
   const pointer = useRef({ tx: -1e4, ty: -1e4, x: -1e4, y: -1e4 });
   const start = useRef(0);
   const reduced = useRef(false);
+  // With reduced motion the type stands still: redraw only when this is set.
+  const dirty = useRef(true);
   const [height, setHeight] = useState(maxFontSize * 1.1);
   const inView = useInView(wrapRef);
 
@@ -303,6 +305,7 @@ export const DitherText = ({
       canvas.style.width = `${cw * cell}px`;
       canvas.style.height = `${ch * cell}px`;
       setHeight(ch * cell);
+      dirty.current = true;
       if (!start.current) {
         start.current = performance.now();
       }
@@ -320,6 +323,7 @@ export const DitherText = ({
       const rect = canvas.getBoundingClientRect();
       pointer.current.tx = (event.clientX - rect.left) / r.cell;
       pointer.current.ty = (event.clientY - rect.top) / r.cell;
+      dirty.current = true;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
@@ -337,9 +341,13 @@ export const DitherText = ({
     if (!(r && img && ctx) || img.width !== r.cw) {
       return;
     }
+    if (reduced.current && !dirty.current) {
+      return;
+    }
+    dirty.current = false;
     const { cw, ch, colors, coverage, cell } = r;
     const p = pointer.current;
-    if (p.x < -1e3) {
+    if (reduced.current || p.x < -1e3) {
       p.x = p.tx;
       p.y = p.ty;
     } else {

@@ -33,7 +33,7 @@ export const CaseStudy: React.FC = () => (
       <p className="text-sm tracking-wide text-zinc-400 uppercase">
         Case study
       </p>
-      <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+      <h2 className="font-display mt-2 text-3xl font-bold text-zinc-100 sm:text-4xl">
         Cryptoast: thumbnails on autopilot
       </h2>
       <p className="mt-4 text-zinc-400">
@@ -60,7 +60,7 @@ export const CaseStudy: React.FC = () => (
     </div>
 
     <div className="mt-12 grid gap-6 sm:grid-cols-2">
-      {PAIRS.map((pair) => (
+      {PAIRS.map((pair, index) => (
         <div
           className="rounded-2xl border border-white/10 bg-white/[0.035] p-5 shadow-sm backdrop-blur"
           key={pair.id}
@@ -70,10 +70,12 @@ export const CaseStudy: React.FC = () => (
           </p>
           <div className="grid grid-cols-2 gap-3">
             <BeforeAfterImage
+              alt={`Article thumbnail ${index + 1}, before the bot`}
               label="Before"
               src={`/automations/case-study/${pair.id}-before.webp`}
             />
             <BeforeAfterImage
+              alt={`Article thumbnail ${index + 1}, made by the bot`}
               label="After"
               src={`/automations/case-study/${pair.id}-after.webp`}
             />
@@ -85,14 +87,19 @@ export const CaseStudy: React.FC = () => (
 );
 
 interface BeforeAfterImageProps {
+  readonly alt: string;
   readonly label: string;
   readonly src: string;
 }
 
-const BeforeAfterImage: React.FC<BeforeAfterImageProps> = ({ label, src }) => (
+const BeforeAfterImage: React.FC<BeforeAfterImageProps> = ({
+  alt,
+  label,
+  src,
+}) => (
   <div className="relative aspect-video overflow-hidden rounded-lg border border-zinc-700 bg-zinc-800">
     <Image
-      alt={`${label} placeholder`}
+      alt={alt}
       className="object-cover"
       fill
       sizes="(min-width: 768px) 25vw, 50vw"

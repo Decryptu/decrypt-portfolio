@@ -19,9 +19,6 @@ const createConfig = async (): Promise<NextConfig> => {
   }
 
   return {
-    experimental: {
-      mdxRs: true,
-    },
     // Vercel bills one transformation per unique (src, width, quality, format)
     // cache miss, so keep that matrix small and the cache long-lived.
     images: {
@@ -36,7 +33,6 @@ const createConfig = async (): Promise<NextConfig> => {
       imageSizes: [32, 64, 256],
       qualities: [75],
     },
-    pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"],
     redirects: async () => [
       {
         destination: "/projects/quota-bar",

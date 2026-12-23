@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CaseStudy } from "./case-study";
 import { DecisionTree } from "./decision-tree";
 import { Hero } from "./hero";
+import { MotionProvider } from "./motion-provider";
 import { SavingsCalculator } from "./savings-calculator";
 
 export const metadata: Metadata = {
@@ -38,9 +39,11 @@ export default function AutomationsPage() {
   return (
     <div className="bg-black bg-gradient-to-tl from-zinc-900/0 via-zinc-900/30 to-zinc-900/0 pb-32">
       <Hero />
-      <SavingsCalculator />
-      <CaseStudy />
-      <DecisionTree />
+      <MotionProvider>
+        <SavingsCalculator />
+        <CaseStudy />
+        <DecisionTree />
+      </MotionProvider>
       <ClosingBlock />
     </div>
   );

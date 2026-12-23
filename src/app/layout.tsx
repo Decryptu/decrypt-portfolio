@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   icons: {
     shortcut: "/favicon.png",
   },
+  manifest: "/manifest.json",
   metadataBase: new URL("https://decrypt.im"),
   openGraph: {
     description:
@@ -62,11 +63,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${calSans.variable}`}
       lang="en"
     >
-      <body
-        className={`bg-black ${
-          process.env.NODE_ENV === "development" ? "debug-screens" : undefined
-        }`}
-      >
+      <body className="bg-black">
         <DitherField />
         <NavigationBar />
         <Analytics />
