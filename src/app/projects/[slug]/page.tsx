@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { projects } from "#site/content";
 import { Mdx } from "@/app/components/mdx";
 import { pageMetadata } from "@/lib/seo";
-import { sortTags, tagLabels } from "@/lib/tags";
 import { Header } from "./header";
 import { Toc } from "./toc";
 
@@ -21,18 +20,6 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
     }));
 }
 
-const pageTitle = (title: string, tags: string[]) => {
-  const labels = [
-    ...new Set(sortTags(tags).map((tag) => tagLabels[tag] ?? tag)),
-  ].filter(
-    (label) => !title.toLowerCase().includes(label.split(" ")[0].toLowerCase())
-  );
-
-  return labels.length > 0
-    ? `${title}: ${labels.slice(0, 2).join(" & ")} Project`
-    : title;
-};
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((entry) => entry.slugAsParams === slug);
@@ -44,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     description: project.description,
     path: `/projects/${project.slugAsParams}`,
-    title: pageTitle(project.title, project.tags ?? []),
+    title: `${project.title}: ${project.headline}`,
   });
 }
 

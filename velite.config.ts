@@ -68,6 +68,7 @@ const projects = defineCollection({
       body: s.mdx(),
       date: s.isodate().optional(),
       description: s.string(),
+      headline: s.string(),
       icon: s.string().optional(),
       published: s.boolean().default(false),
       raw: s.raw(),

@@ -10,6 +10,7 @@ const tagOrder = [
   "Mobile",
   "Native",
   "Embedded",
+  "Reverse Engineering",
   "Open Source",
   "Game",
   "UI/UX",
@@ -33,19 +34,3 @@ export const sortTags = (tags: Iterable<string>): string[] =>
     }
     return ia - ib;
   });
-
-// Long labels used in page titles
-export const tagLabels: Record<string, string> = {
-  AI: "AI Tooling",
-  Backend: "Backend",
-  Embedded: "Embedded Systems",
-  Frontend: "Web Development",
-  Game: "Game Development",
-  Infra: "Infrastructure",
-  Mobile: "Mobile App",
-  Native: "Native App",
-  Print: "Print Design",
-  Product: "Product Engineering",
-  Security: "Security",
-  "UI/UX": "UI/UX Design",
-};
