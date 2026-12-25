@@ -35,7 +35,7 @@ export default async function ProjectsPage() {
   // Find featured projects with fallbacks - using slugAsParams
   const featured = projects.find((project) => project.slugAsParams === "oak");
   const top2 = projects.find((project) => project.slugAsParams === "defillama");
-  const top3 = projects.find((project) => project.slugAsParams === "cryptoast");
+  const top3 = projects.find((project) => project.slugAsParams === "pokeldn");
 
   // Check if featured projects exist
   if (!(featured && top2 && top3)) {
